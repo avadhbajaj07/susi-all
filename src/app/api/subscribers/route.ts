@@ -5,6 +5,13 @@ import {
   updateSupabaseContactStatus,
   deleteSupabaseContact,
 } from "@/lib/supabase-api";
+import {
+  getClientIp,
+  isAllowedPublicOrigin,
+  isDisposableEmail,
+  isRateLimited,
+  looksLikeAutomatedJunk,
+} from "@/lib/public-form-security";
 
 export async function GET() {
   const subscribers = await fetchSupabaseContacts();
@@ -13,11 +20,21 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    if (isRateLimited(ip)) {
+      return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+    }
+
     const body = await req.json();
     const { name, email, segment } = body;
 
     if (!email) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
+    }
+
+    // Bot & spam checks
+    if (isDisposableEmail(email) || looksLikeAutomatedJunk(name || "", email, "")) {
+      return NextResponse.json({ success: true, message: "Subscription received." });
     }
 
     const saved = await insertSupabaseContact({ name, email, segment });

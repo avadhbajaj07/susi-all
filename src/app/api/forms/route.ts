@@ -5,10 +5,13 @@ import {
   cleanText,
   getClientIp,
   isAllowedPublicOrigin,
+  isDisposableEmail,
+  isHoneypotTriggered,
   isPlausibleFormTiming,
   isRateLimited,
   isValidEmail,
   looksLikeAutomatedJunk,
+  verifyTurnstileToken,
 } from "@/lib/public-form-security";
 
 const INTERNAL_EMAIL = "susidavies@gmail.com";
@@ -162,12 +165,13 @@ function prepareSubmission(kind: string, fields: Record<string, unknown>): Prepa
   }
 
   if (kind === "journal-subscription") {
+    const confirmUrl = `https://susidavies.com/api/subscribers/confirm?email=${encodeURIComponent(email)}`;
     return {
       name: email.split("@")[0], email, message: "",
       internalSubject: `New Journal Subscriber: ${email}`,
-      internalBody: `New subscriber joined Susi's Journal on susidavies.com:\n\nEmail: ${email}\nStatus: Subscribed`,
-      confirmationSubject: "Welcome to Susi Davies' Journal",
-      confirmationBody: "Dear Subscriber,\n\nThank you for subscribing to Susi Davies' Journal! You will now receive Susi's practice notes, movement guidance, and retreat announcements directly in your inbox.\n\nWarm regards,\nSusi Davies & Team\nhttps://susidavies.com",
+      internalBody: `New subscriber joined Susi's Journal on susidavies.com:\n\nEmail: ${email}\nStatus: Subscribed (Double Opt-In Sent)`,
+      confirmationSubject: "Welcome to Susi Davies' Journal — Please Confirm Your Subscription",
+      confirmationBody: `Dear Subscriber,\n\nThank you for subscribing to Susi Davies' Journal!\n\nTo ensure you receive Susi's practice notes, upcoming workshops, and retreat announcements, please confirm your email address by clicking the link below:\n\n${confirmUrl}\n\nIf you did not request this, you can safely ignore this email.\n\nWarm regards,\nSusi Davies Studio\nhttps://susidavies.com`,
       segment: "Journal Subscriber",
     };
   }
@@ -185,12 +189,30 @@ export async function POST(req: Request) {
 
   try {
     const payload = await req.json();
-    if (cleanText(payload.website, 200)) return NextResponse.json({ success: true });
+
+    // 1. Honeypot check: reject bot if honeypot fields are filled
+    if (isHoneypotTriggered(payload) || isHoneypotTriggered(payload.fields || {})) {
+      return NextResponse.json({ success: true });
+    }
+
+    // 2. Cloudflare Turnstile token validation if provided
+    if (payload.turnstileToken) {
+      const isTokenValid = await verifyTurnstileToken(payload.turnstileToken, ip);
+      if (!isTokenValid) {
+        return NextResponse.json({ error: "Security check failed. Please refresh and try again." }, { status: 403 });
+      }
+    }
+
+    // 3. Timing heuristic check
     if (!isPlausibleFormTiming(payload.startedAt)) return NextResponse.json({ error: "Please wait a moment and try again." }, { status: 400 });
 
     const submission = prepareSubmission(cleanText(payload.kind, 40), payload.fields || {});
     if (!submission) return NextResponse.json({ error: "Please check the form details." }, { status: 400 });
-    if (looksLikeAutomatedJunk(submission.name, submission.email, submission.message)) return NextResponse.json({ success: true });
+
+    // 4. Disposable domain & automated junk check
+    if (isDisposableEmail(submission.email) || looksLikeAutomatedJunk(submission.name, submission.email, submission.message)) {
+      return NextResponse.json({ success: true });
+    }
 
     const country = req.headers.get("x-vercel-ip-country") || "Unknown";
     await sendBrandedEmail({
