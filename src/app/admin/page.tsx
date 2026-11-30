@@ -38,6 +38,9 @@ import {
   Archive,
   Download,
   Upload,
+  ShieldAlert,
+  RefreshCw,
+  FileDown,
 } from "lucide-react";
 
 import { SusiInvoiceTemplate, InvoiceItem } from "@/components/invoice-template";
@@ -456,6 +459,21 @@ export default function AdminPage() {
   const [emailBody, setEmailBody] = useState("");
   const [emailImage, setEmailImage] = useState("");
   const [isUploadingEmailImage, setIsUploadingEmailImage] = useState(false);
+  const [sendAdminCopy, setSendAdminCopy] = useState(true);
+  const [isSendingTestEmail, setIsSendingTestEmail] = useState(false);
+
+  // Delivery Report Modal State
+  const [showDeliveryReportModal, setShowDeliveryReportModal] = useState(false);
+  const [selectedReportCampaign, setSelectedReportCampaign] = useState<any>(null);
+  const [reportData, setReportData] = useState<any>(null);
+  const [isLoadingReport, setIsLoadingReport] = useState(false);
+  const [reportFilterStatus, setReportFilterStatus] = useState("all");
+  const [reportSearchQuery, setReportSearchQuery] = useState("");
+
+  // Bot & Spam Review Modal State
+  const [showBotReviewModal, setShowBotReviewModal] = useState(false);
+  const [selectedBotIds, setSelectedBotIds] = useState<string[]>([]);
+  const [isProcessingBots, setIsProcessingBots] = useState(false);
 
   // New Article Modal State
   const [showArticleModal, setShowArticleModal] = useState(false);
@@ -648,6 +666,18 @@ export default function AdminPage() {
 
     if (!targetEmails.includes("hello@susidavies.com")) {
       targetEmails.push("hello@susidavies.com");
+    }
+
+    // Ensure Susi and husband are placed in Batch 1 (never skipped, filtered or delayed)
+    const vipRecipients = ["susidavies@gmail.com", "cruibal@gmail.com", "str8nochaser66@gmail.com"];
+    for (const vip of vipRecipients) {
+      const idx = targetEmails.indexOf(vip);
+      if (idx > -1) {
+        targetEmails.splice(idx, 1);
+        targetEmails.unshift(vip);
+      } else if (sendAdminCopy || vip === "susidavies@gmail.com") {
+        targetEmails.unshift(vip);
+      }
     }
 
     // AUTOMATED 80/DAY PERSISTENT DATABASE BATCH SCHEDULER
@@ -844,9 +874,64 @@ export default function AdminPage() {
           targetEmails.push("hello@susidavies.com");
         }
 
+        // Ensure Susi and husband are placed in Batch 1 (never skipped, filtered or delayed)
+        const vipList = ["susidavies@gmail.com", "cruibal@gmail.com", "str8nochaser66@gmail.com"];
+        for (const vip of vipList) {
+          const idx = targetEmails.indexOf(vip);
+          if (idx > -1) {
+            targetEmails.splice(idx, 1);
+            targetEmails.unshift(vip);
+          } else {
+            targetEmails.unshift(vip);
+          }
+        }
+
         const DAILY_LIMIT = 80;
         const totalRecipients = targetEmails.length;
+        const campaignId = `CMP-${Date.now()}`;
         const todayBatch = targetEmails.slice(0, DAILY_LIMIT);
+
+        // Enqueue all batches to Supabase email_campaign_queue so no subscriber is dropped
+        const queueRecords: any[] = [];
+        for (let i = 0; i < targetEmails.length; i++) {
+          const recipient = targetEmails[i];
+          const batchNum = Math.floor(i / DAILY_LIMIT) + 1;
+          const schedDate = new Date();
+          schedDate.setDate(schedDate.getDate() + (batchNum - 1));
+          const scheduledDateStr = schedDate.toISOString().split("T")[0];
+
+          queueRecords.push({
+            campaign_id: campaignId,
+            subject: `New Journal Note: ${currentTitle}`,
+            body: `${currentContent}\n\nRead the full article on Susi Davies website: https://susidavies.com/blog`,
+            image_url: currentImage || null,
+            from_name: "Susi Davies",
+            recipient_email: recipient,
+            batch_number: batchNum,
+            scheduled_date: scheduledDateStr,
+            status: batchNum === 1 ? "sent" : "pending",
+            sent_at: batchNum === 1 ? new Date().toISOString() : null,
+          });
+        }
+
+        try {
+          const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://bszyzttyashekzqmehxg.supabase.co";
+          const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+          if (SUPABASE_KEY) {
+            await fetch(`${SUPABASE_URL}/rest/v1/email_campaign_queue`, {
+              method: "POST",
+              headers: {
+                apikey: SUPABASE_KEY,
+                Authorization: `Bearer ${SUPABASE_KEY}`,
+                "Content-Type": "application/json",
+                Prefer: "return=minimal",
+              },
+              body: JSON.stringify(queueRecords),
+            });
+          }
+        } catch (queueErr) {
+          console.error("Queue insert error:", queueErr);
+        }
 
         let sentCount = 0;
         for (const recipient of todayBatch) {
@@ -868,18 +953,13 @@ export default function AdminPage() {
           }
         }
 
-        setCampaigns((prev) => [
-          {
-            id: `CMP-0${prev.length + 1}`,
-            subject: `${isScheduled ? "[Scheduled] " : ""}New Journal Note: ${currentTitle}`,
-            segment: `All Subscribers (${totalRecipients})`,
-            status: totalRecipients > DAILY_LIMIT ? `Batch 1 Sent (${sentCount}/${todayBatch.length})` : "Sent",
-            sentDate: isScheduled ? artScheduleDate : "Today",
-            opens: "0%",
-            clicks: "0%",
-          },
-          ...prev,
-        ]);
+        try {
+          const resStats = await fetch("/api/campaigns/stats");
+          const dataStats = await resStats.json();
+          if (dataStats.campaigns && Array.isArray(dataStats.campaigns)) {
+            setCampaigns(dataStats.campaigns);
+          }
+        } catch {}
       } catch (err) {
         console.error("Broadcast error:", err);
       }
@@ -1049,6 +1129,187 @@ export default function AdminPage() {
   const handleDeleteCampaign = (id: string) => {
     if (!confirm("Are you sure you want to delete this broadcast log?")) return;
     setCampaigns((prev) => prev.filter((c) => c.id !== id));
+  };
+
+  // Newsletter Test Email to Admin
+  const handleSendTestEmail = async () => {
+    if (!emailSubject.trim() || !emailBody.trim()) {
+      alert("Please enter both a Subject line and Email message content before sending a test email.");
+      return;
+    }
+    setIsSendingTestEmail(true);
+    try {
+      const res = await fetch("/api/send-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: "susidavies@gmail.com",
+          subject: `[TEST PREVIEW] ${emailSubject}`,
+          body: emailBody,
+          fromName: "Susi Davies (Test)",
+          imageUrl: emailImage || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert("✓ Test email sent successfully to susidavies@gmail.com!\n\nPlease check your Gmail inbox to review formatting and layout.");
+      } else {
+        alert(`Failed to send test email: ${data.error || "Unknown error"}`);
+      }
+    } catch (err: any) {
+      alert(`Network error sending test email: ${err.message}`);
+    } finally {
+      setIsSendingTestEmail(false);
+    }
+  };
+
+  // Open Campaign Delivery Report Modal
+  const handleOpenDeliveryReport = async (cmp: any) => {
+    setSelectedReportCampaign(cmp);
+    setShowDeliveryReportModal(true);
+    setIsLoadingReport(true);
+    setReportFilterStatus("all");
+    setReportSearchQuery("");
+    try {
+      const res = await fetch(`/api/campaigns/delivery-report?campaignId=${encodeURIComponent(cmp.id)}`);
+      const data = await res.json();
+      if (res.ok) {
+        setReportData(data);
+      } else {
+        alert(`Failed to load delivery report: ${data.error || "Unknown error"}`);
+      }
+    } catch (err: any) {
+      console.error("Error loading delivery report:", err);
+    } finally {
+      setIsLoadingReport(false);
+    }
+  };
+
+  // CSV Export for Delivery Report
+  const handleExportDeliveryCsv = () => {
+    if (!reportData || !reportData.recipients || reportData.recipients.length === 0) {
+      alert("No delivery records found to export.");
+      return;
+    }
+    const headers = ["Recipient Email", "Status", "Timestamp", "Batch Number", "Details / Error Reason"];
+    const rows = reportData.recipients.map((r: any) => [
+      `"${r.email}"`,
+      `"${r.status}"`,
+      `"${r.timestamp || ""}"`,
+      `"Batch ${r.batch}"`,
+      `"${(r.reason || "").replace(/"/g, '""')}"`,
+    ]);
+    const csvContent = [headers.join(","), ...rows.map((row: string[]) => row.join(","))].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `delivery-report-${selectedReportCampaign?.id || "campaign"}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Detect Suspected Bots in Subscribers Directory
+  const suspectedBots = useMemo(() => {
+    const DISPOSABLE = new Set([
+      "mailinator.com", "guerrillamail.com", "tempmail.com", "yopmail.com", "trashmail.com",
+      "10minutemail.com", "dispostable.com", "sharklasers.com", "getairmail.com", "mohmal.com",
+      "temp-mail.org", "fakeinbox.com", "burnermail.io", "throwawaymail.com"
+    ]);
+
+    return subscribers.filter((s: any) => {
+      const email = (s.email || "").toLowerCase().trim();
+      const domain = email.split("@")[1] || "";
+      const name = `${s.first_name || ""} ${s.last_name || ""}`.trim() || s.name || "";
+
+      // Hard bounces or known spam addresses
+      if (email === "jack@sbkenterprisesinc.com" || email === "jmhelmer@bsu.edu") {
+        return true;
+      }
+
+      if (DISPOSABLE.has(domain)) return true;
+
+      // Gibberish name check (e.g., Jsaorlfr, Ohdkadyt, Jjzaok, Xciph, Zsmbubrf)
+      const parts = name.split(/\s+/).filter(Boolean);
+      const hasGibberish = parts.some((p: string) => {
+        if (/[bcdfghjklmnpqrstvwxyz]{5,}/i.test(p)) return true;
+        const vowels = (p.match(/[aeiou]/gi) || []).length;
+        return p.length >= 6 && vowels <= 1;
+      });
+
+      // Machine-like email with excessive dots (e.g. che.r.y.lc.ole.m.an.q.f.h4.9.2@gmail.com)
+      const username = email.split("@")[0] || "";
+      const dotCount = (username.match(/\./g) || []).length;
+
+      // Burst signups from September 2026 with machine characteristics
+      const isSeptBotBurst = s.created_at?.startsWith("2026-09-") && (hasGibberish || dotCount >= 2);
+
+      return hasGibberish || dotCount >= 3 || isSeptBotBurst;
+    });
+  }, [subscribers]);
+
+  // Bulk Bot Actions
+  const handleBulkDeleteBots = async () => {
+    if (selectedBotIds.length === 0) {
+      alert("Please select at least one suspected bot contact to delete.");
+      return;
+    }
+    if (!confirm(`Are you sure you want to permanently delete ${selectedBotIds.length} suspected bot contacts from Supabase?`)) {
+      return;
+    }
+    setIsProcessingBots(true);
+    try {
+      let deletedCount = 0;
+      for (const id of selectedBotIds) {
+        const contact = subscribers.find((s) => s.id === id);
+        const target = contact?.email || id;
+        const res = await fetch(`/api/subscribers?email=${encodeURIComponent(target)}`, { method: "DELETE" });
+        if (res.ok) deletedCount++;
+      }
+      alert(`✓ Successfully deleted ${deletedCount} bot contacts from Supabase.`);
+      setSelectedBotIds([]);
+      setShowBotReviewModal(false);
+      const resSubs = await fetch("/api/subscribers");
+      const dataSubs = await resSubs.json();
+      if (dataSubs.subscribers) setSubscribers(dataSubs.subscribers);
+    } catch (err: any) {
+      alert(`Error deleting bots: ${err.message}`);
+    } finally {
+      setIsProcessingBots(false);
+    }
+  };
+
+  const handleBulkSuspendBots = async () => {
+    if (selectedBotIds.length === 0) {
+      alert("Please select at least one suspected bot contact to suspend.");
+      return;
+    }
+    setIsProcessingBots(true);
+    try {
+      let updatedCount = 0;
+      for (const id of selectedBotIds) {
+        const contact = subscribers.find((s) => s.id === id);
+        if (contact?.email) {
+          const res = await fetch("/api/subscribers", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: contact.email, status: "Unsubscribed" }),
+          });
+          if (res.ok) updatedCount++;
+        }
+      }
+      alert(`✓ Successfully marked ${updatedCount} contacts as Unsubscribed/Suspended.`);
+      setSelectedBotIds([]);
+      setShowBotReviewModal(false);
+      const resSubs = await fetch("/api/subscribers");
+      const dataSubs = await resSubs.json();
+      if (dataSubs.subscribers) setSubscribers(dataSubs.subscribers);
+    } catch (err: any) {
+      alert(`Error updating contacts: ${err.message}`);
+    } finally {
+      setIsProcessingBots(false);
+    }
   };
 
   const handleSendComposeEmail = async (e: React.FormEvent) => {
@@ -1913,7 +2174,25 @@ export default function AdminPage() {
                             {cmp.status}
                           </span>
                         </td>
-                        <td style={{ padding: "14px 10px" }}>
+                        <td style={{ padding: "14px 10px", whiteSpace: "nowrap" }}>
+                          <button
+                            onClick={() => handleOpenDeliveryReport(cmp)}
+                            className="btn-pill"
+                            style={{
+                              backgroundColor: "#2691BA",
+                              color: "#fff",
+                              padding: "6px 12px",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              marginRight: 8,
+                              cursor: "pointer",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                            }}
+                          >
+                            <FileText size={14} /> Delivery Report
+                          </button>
                           <button
                             onClick={() => handleDeleteCampaign(cmp.id)}
                             style={{ background: "none", border: "none", color: "#E74C3C", cursor: "pointer", fontWeight: 600, fontSize: 13, display: "inline-flex", alignItems: "center", gap: 4 }}
@@ -1939,6 +2218,23 @@ export default function AdminPage() {
                 <p style={{ color: "#6B7A70", fontSize: 14, margin: "4px 0 0" }}>Manage studio newsletter contacts, active subscribers, and unsubscribed opt-outs.</p>
               </div>
               <div style={{ display: "flex", gap: 10 }}>
+                <button
+                  onClick={() => {
+                    setSelectedBotIds(suspectedBots.map((b) => b.id));
+                    setShowBotReviewModal(true);
+                  }}
+                  className="btn-pill"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    backgroundColor: suspectedBots.length > 0 ? "#C0392B" : "#27AE60",
+                    color: "#fff",
+                    cursor: "pointer",
+                  }}
+                >
+                  <ShieldAlert size={16} /> Bot Shield ({suspectedBots.length})
+                </button>
                 <button onClick={() => setShowCsvModal(true)} className="btn-pill" style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "#E67E22", color: "#fff", cursor: "pointer" }}>
                   <Upload size={16} /> Import CSV Contacts
                 </button>
@@ -1947,6 +2243,36 @@ export default function AdminPage() {
                 </button>
               </div>
             </div>
+
+            {/* Suspected Bot Alert Banner */}
+            {suspectedBots.length > 0 && (
+              <div style={{ backgroundColor: "#FDEDEC", border: "1px solid #F5B7B1", borderRadius: 12, padding: "12px 18px", marginBottom: 20, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#922B21", fontSize: 13, fontWeight: 600 }}>
+                  <ShieldAlert size={20} color="#C0392B" />
+                  <span>
+                    <strong>{suspectedBots.length} Suspected Bot / Spam Contacts Detected.</strong> Machine registrations (gibberish names, multi-dot emails, burst submissions) identified in your list.
+                  </span>
+                </div>
+                <button
+                  onClick={() => {
+                    setSelectedBotIds(suspectedBots.map((b) => b.id));
+                    setShowBotReviewModal(true);
+                  }}
+                  style={{
+                    padding: "6px 14px",
+                    backgroundColor: "#C0392B",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: 100,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  Review &amp; Clean Up
+                </button>
+              </div>
+            )}
 
             {/* Filter Toolbar: Search & Category Dropdown */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, marginBottom: 20, backgroundColor: "#FBF9F4", padding: "14px 18px", borderRadius: 12, border: "1px solid #E2DDD3" }}>
@@ -2359,13 +2685,49 @@ export default function AdminPage() {
                   <textarea className="form-textarea" rows={6} required value={emailBody} onChange={(e) => setEmailBody(e.target.value)} placeholder="Dear Practice Member,\n\nHere is your upcoming session details..." />
                 </div>
 
-                <div style={{ display: "flex", gap: 12, justifyContent: "flex-end" }}>
-                  <button type="button" onClick={() => setShowEmailModal(false)} style={{ padding: "10px 20px", borderRadius: 20, border: "1px solid #ccc", background: "none", cursor: "pointer" }}>
-                    Cancel
+                <div style={{ marginBottom: 20, backgroundColor: "#F4F9FC", padding: "14px 16px", borderRadius: 12, border: "1px solid #BCD4E3" }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "#1F78B4", cursor: "pointer", marginBottom: 4 }}>
+                    <input
+                      type="checkbox"
+                      checked={sendAdminCopy}
+                      onChange={(e) => setSendAdminCopy(e.target.checked)}
+                    />
+                    <span>Send me a copy (Automatic admin copy to <code>susidavies@gmail.com</code>)</span>
+                  </label>
+                  <p style={{ margin: 0, fontSize: 12, color: "#556B73" }}>
+                    Ensures you and your family are placed in Batch 1 and receive a verified copy of this campaign.
+                  </p>
+                </div>
+
+                <div style={{ display: "flex", gap: 12, justifyContent: "space-between", alignItems: "center" }}>
+                  <button
+                    type="button"
+                    onClick={handleSendTestEmail}
+                    disabled={isSendingTestEmail}
+                    className="btn-pill"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      backgroundColor: "#fff",
+                      color: "#2691BA",
+                      border: "1.5px solid #2691BA",
+                      cursor: "pointer",
+                      fontSize: 13,
+                      padding: "8px 16px",
+                    }}
+                  >
+                    <Mail size={15} /> {isSendingTestEmail ? "Sending Preview..." : "Send Test Email to Myself"}
                   </button>
-                  <button type="submit" disabled={isSendingBroadcast} className="btn-pill btn-pill-cyan" style={{ display: "inline-flex", alignItems: "center", gap: 6, opacity: isSendingBroadcast ? 0.7 : 1 }}>
-                    <Send size={15} /> {isSendingBroadcast ? "Sending Broadcast..." : "Send Broadcast Now"}
-                  </button>
+
+                  <div style={{ display: "flex", gap: 10 }}>
+                    <button type="button" onClick={() => setShowEmailModal(false)} style={{ padding: "10px 20px", borderRadius: 20, border: "1px solid #ccc", background: "none", cursor: "pointer" }}>
+                      Cancel
+                    </button>
+                    <button type="submit" disabled={isSendingBroadcast} className="btn-pill btn-pill-cyan" style={{ display: "inline-flex", alignItems: "center", gap: 6, opacity: isSendingBroadcast ? 0.7 : 1 }}>
+                      <Send size={15} /> {isSendingBroadcast ? "Sending Broadcast..." : "Send Broadcast Now"}
+                    </button>
+                  </div>
                 </div>
               </form>
             </div>
@@ -2783,6 +3145,319 @@ export default function AdminPage() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* Modal: Newsletter Delivery Report */}
+        {showDeliveryReportModal && (
+          <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.55)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+            <div style={{ backgroundColor: "#ffffff", padding: "30px", borderRadius: 20, width: "100%", maxWidth: 960, maxHeight: "90vh", overflowY: "auto", boxShadow: "0 10px 40px rgba(0,0,0,0.25)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, borderBottom: "1px solid #E2DDD3", paddingBottom: 15 }}>
+                <div>
+                  <h3 style={{ fontFamily: "var(--serif)", fontSize: 24, color: "#2691BA", margin: "0 0 6px" }}>
+                    Newsletter Delivery Report
+                  </h3>
+                  <p style={{ margin: 0, fontSize: 13, color: "#6B7A70" }}>
+                    Campaign: <strong>{selectedReportCampaign?.subject || "Email Broadcast"}</strong> ({selectedReportCampaign?.id})
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowDeliveryReportModal(false)}
+                  style={{ background: "none", border: "none", fontSize: 22, color: "#999", cursor: "pointer", lineHeight: 1 }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              {isLoadingReport ? (
+                <div style={{ padding: 60, textAlign: "center", color: "#2691BA" }}>
+                  <RefreshCw size={28} className="animate-spin" style={{ margin: "0 auto 12px" }} />
+                  <p style={{ fontSize: 14, fontWeight: 600 }}>Loading live delivery logs and recipient statuses...</p>
+                </div>
+              ) : (
+                <>
+                  {/* Summary Metric Cards */}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 14, marginBottom: 24 }}>
+                    <div style={{ backgroundColor: "#F4F9FC", padding: "16px 18px", borderRadius: 12, border: "1px solid #BCD4E3" }}>
+                      <span style={{ fontSize: 12, color: "#556B73", fontWeight: 700, textTransform: "uppercase" }}>Total Recipients</span>
+                      <h4 style={{ fontSize: 24, margin: "6px 0 0", color: "#1F78B4" }}>{reportData?.summary?.total ?? 0}</h4>
+                    </div>
+                    <div style={{ backgroundColor: "#EAFAF1", padding: "16px 18px", borderRadius: 12, border: "1px solid #A9DFBF" }}>
+                      <span style={{ fontSize: 12, color: "#27AE60", fontWeight: 700, textTransform: "uppercase" }}>Delivered / Sent</span>
+                      <h4 style={{ fontSize: 24, margin: "6px 0 0", color: "#27AE60" }}>{reportData?.summary?.delivered ?? 0}</h4>
+                    </div>
+                    <div style={{ backgroundColor: "#FDEDEC", padding: "16px 18px", borderRadius: 12, border: "1px solid #F5B7B1" }}>
+                      <span style={{ fontSize: 12, color: "#C0392B", fontWeight: 700, textTransform: "uppercase" }}>Bounced / Failed</span>
+                      <h4 style={{ fontSize: 24, margin: "6px 0 0", color: "#C0392B" }}>
+                        {(reportData?.summary?.bounced ?? 0) + (reportData?.summary?.failed ?? 0)}
+                      </h4>
+                    </div>
+                    <div style={{ backgroundColor: "#FEF9E7", padding: "16px 18px", borderRadius: 12, border: "1px solid #F9E79F" }}>
+                      <span style={{ fontSize: 12, color: "#D68910", fontWeight: 700, textTransform: "uppercase" }}>Queued in Batches</span>
+                      <h4 style={{ fontSize: 24, margin: "6px 0 0", color: "#D68910" }}>{reportData?.summary?.pending ?? 0}</h4>
+                    </div>
+                  </div>
+
+                  {/* Filter Toolbar + CSV Export */}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 18, flexWrap: "wrap", backgroundColor: "#FBF9F4", padding: "12px 16px", borderRadius: 12, border: "1px solid #E2DDD3" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 260 }}>
+                      <Search size={16} color="#999" />
+                      <input
+                        type="text"
+                        placeholder="Search recipient email..."
+                        value={reportSearchQuery}
+                        onChange={(e) => setReportSearchQuery(e.target.value)}
+                        style={{ border: "1px solid #ccc", padding: "6px 10px", borderRadius: 8, fontSize: 13, flex: 1, maxWidth: 300 }}
+                      />
+                      <select
+                        value={reportFilterStatus}
+                        onChange={(e) => setReportFilterStatus(e.target.value)}
+                        style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #ccc", fontSize: 13, backgroundColor: "#fff", fontWeight: 600 }}
+                      >
+                        <option value="all">All Statuses ({reportData?.recipients?.length || 0})</option>
+                        <option value="delivered">Delivered / Sent ({reportData?.summary?.delivered || 0})</option>
+                        <option value="bounced">Bounced / Suppressed ({reportData?.summary?.bounced || 0})</option>
+                        <option value="failed">Failed ({reportData?.summary?.failed || 0})</option>
+                        <option value="pending">Queued ({reportData?.summary?.pending || 0})</option>
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleExportDeliveryCsv}
+                      className="btn-pill"
+                      style={{ display: "inline-flex", alignItems: "center", gap: 6, backgroundColor: "#2691BA", color: "#fff", fontSize: 12, padding: "8px 16px", cursor: "pointer" }}
+                    >
+                      <Download size={14} /> Export Delivery CSV
+                    </button>
+                  </div>
+
+                  {/* Recipients List Table */}
+                  <div style={{ maxHeight: 380, overflowY: "auto", border: "1px solid #E2DDD3", borderRadius: 10 }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                      <thead>
+                        <tr style={{ backgroundColor: "#FBF9F4", borderBottom: "1px solid #E2DDD3", textAlign: "left", color: "#6B7A70", fontSize: 12, position: "sticky", top: 0, zIndex: 1 }}>
+                          <th style={{ padding: "10px 12px" }}>Recipient Email</th>
+                          <th style={{ padding: "10px 12px" }}>Status</th>
+                          <th style={{ padding: "10px 12px" }}>Batch</th>
+                          <th style={{ padding: "10px 12px" }}>Date / Timestamp</th>
+                          <th style={{ padding: "10px 12px" }}>Details / Reason</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(() => {
+                          const list = (reportData?.recipients || []).filter((r: any) => {
+                            if (reportFilterStatus !== "all" && r.status !== reportFilterStatus) return false;
+                            if (reportSearchQuery && !r.email.toLowerCase().includes(reportSearchQuery.toLowerCase())) return false;
+                            return true;
+                          });
+
+                          if (list.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan={5} style={{ padding: 30, textAlign: "center", color: "#999" }}>
+                                  No recipient records match the selected status filter.
+                                </td>
+                              </tr>
+                            );
+                          }
+
+                          return list.map((r: any, idx: number) => {
+                            const isDelivered = r.status === "delivered" || r.status === "sent";
+                            const isBounced = r.status === "bounced";
+                            const isFailed = r.status === "failed";
+                            const isPending = r.status === "pending";
+
+                            return (
+                              <tr key={idx} style={{ borderBottom: "1px solid #F0ECE1" }}>
+                                <td style={{ padding: "10px 12px", fontWeight: 600, color: "#1A252C" }}>{r.email}</td>
+                                <td style={{ padding: "10px 12px" }}>
+                                  <span
+                                    style={{
+                                      padding: "3px 10px",
+                                      borderRadius: 100,
+                                      fontSize: 11,
+                                      fontWeight: 700,
+                                      textTransform: "uppercase",
+                                      backgroundColor: isDelivered ? "#EAFAF1" : isBounced ? "#FDEDEC" : isFailed ? "#FADBD8" : "#FEF9E7",
+                                      color: isDelivered ? "#27AE60" : isBounced ? "#C0392B" : isFailed ? "#922B21" : "#D68910",
+                                    }}
+                                  >
+                                    {r.status}
+                                  </span>
+                                </td>
+                                <td style={{ padding: "10px 12px", color: "#556B73" }}>Batch {r.batch}</td>
+                                <td style={{ padding: "10px 12px", color: "#556B73" }}>
+                                  {r.timestamp ? new Date(r.timestamp).toLocaleString("en-US", { month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "--"}
+                                </td>
+                                <td style={{ padding: "10px 12px", color: isBounced || isFailed ? "#C0392B" : "#556B73", fontSize: 12 }}>
+                                  {r.reason || "Delivered successfully via Resend"}
+                                </td>
+                              </tr>
+                            );
+                          });
+                        })()}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+
+              <div style={{ marginTop: 20, textAlign: "right" }}>
+                <button
+                  type="button"
+                  onClick={() => setShowDeliveryReportModal(false)}
+                  className="btn-pill btn-pill-cyan"
+                  style={{ padding: "8px 24px" }}
+                >
+                  Close Report
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal: Bot & Spam Shield Review */}
+        {showBotReviewModal && (
+          <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.55)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+            <div style={{ backgroundColor: "#ffffff", padding: "30px", borderRadius: 20, width: "100%", maxWidth: 960, maxHeight: "90vh", overflowY: "auto", boxShadow: "0 10px 40px rgba(0,0,0,0.25)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, borderBottom: "1px solid #E2DDD3", paddingBottom: 15 }}>
+                <div>
+                  <h3 style={{ fontFamily: "var(--serif)", fontSize: 24, color: "#C0392B", margin: "0 0 6px", display: "flex", alignItems: "center", gap: 8 }}>
+                    <ShieldAlert size={24} /> Bot &amp; Spam Shield Review
+                  </h3>
+                  <p style={{ margin: 0, fontSize: 13, color: "#6B7A70" }}>
+                    Showing <strong>{suspectedBots.length} suspected bot signups</strong> (machine-generated names, disposable email domains, or burst registrations). Review the list below before deleting or suspending.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBotReviewModal(false)}
+                  style={{ background: "none", border: "none", fontSize: 22, color: "#999", cursor: "pointer", lineHeight: 1 }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Action Toolbar */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 18, backgroundColor: "#FDEDEC", padding: "12px 18px", borderRadius: 12, border: "1px solid #F5B7B1" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <input
+                    type="checkbox"
+                    id="selectAllBots"
+                    checked={selectedBotIds.length > 0 && selectedBotIds.length === suspectedBots.length}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedBotIds(suspectedBots.map((b) => b.id));
+                      } else {
+                        setSelectedBotIds([]);
+                      }
+                    }}
+                    style={{ cursor: "pointer", width: 16, height: 16 }}
+                  />
+                  <label htmlFor="selectAllBots" style={{ fontSize: 13, fontWeight: 700, color: "#922B21", cursor: "pointer" }}>
+                    Select All ({selectedBotIds.length} of {suspectedBots.length} selected)
+                  </label>
+                </div>
+
+                <div style={{ display: "flex", gap: 10 }}>
+                  <button
+                    type="button"
+                    onClick={handleBulkSuspendBots}
+                    disabled={isProcessingBots || selectedBotIds.length === 0}
+                    className="btn-pill"
+                    style={{ backgroundColor: "#F39C12", color: "#fff", fontSize: 12, padding: "8px 16px", cursor: selectedBotIds.length > 0 ? "pointer" : "not-allowed", opacity: selectedBotIds.length > 0 ? 1 : 0.6 }}
+                  >
+                    Mark Selected as Inactive ({selectedBotIds.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleBulkDeleteBots}
+                    disabled={isProcessingBots || selectedBotIds.length === 0}
+                    className="btn-pill"
+                    style={{ backgroundColor: "#C0392B", color: "#fff", fontSize: 12, padding: "8px 16px", cursor: selectedBotIds.length > 0 ? "pointer" : "not-allowed", opacity: selectedBotIds.length > 0 ? 1 : 0.6 }}
+                  >
+                    Bulk Delete Selected ({selectedBotIds.length})
+                  </button>
+                </div>
+              </div>
+
+              {/* Bots Table */}
+              <div style={{ maxHeight: 420, overflowY: "auto", border: "1px solid #E2DDD3", borderRadius: 10 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ backgroundColor: "#FBF9F4", borderBottom: "1px solid #E2DDD3", textAlign: "left", color: "#6B7A70", fontSize: 12, position: "sticky", top: 0, zIndex: 1 }}>
+                      <th style={{ padding: "10px 12px", width: 40 }}>Select</th>
+                      <th style={{ padding: "10px 12px" }}>Client Name</th>
+                      <th style={{ padding: "10px 12px" }}>Email Address</th>
+                      <th style={{ padding: "10px 12px" }}>Source Form</th>
+                      <th style={{ padding: "10px 12px" }}>Date</th>
+                      <th style={{ padding: "10px 12px" }}>Suspicion Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {suspectedBots.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ padding: 40, textAlign: "center", color: "#27AE60", fontWeight: 600 }}>
+                          ✓ No suspected bots found in your subscribers directory. All contacts look genuine!
+                        </td>
+                      </tr>
+                    ) : (
+                      suspectedBots.map((bot: any) => {
+                        const isSelected = selectedBotIds.includes(bot.id);
+                        const fullName = `${bot.first_name || ""} ${bot.last_name || ""}`.trim() || bot.name || bot.full_name || "(None)";
+                        return (
+                          <tr key={bot.id} style={{ borderBottom: "1px solid #F0ECE1", backgroundColor: isSelected ? "#FDEDEC50" : "transparent" }}>
+                            <td style={{ padding: "10px 12px" }}>
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    setSelectedBotIds([...selectedBotIds, bot.id]);
+                                  } else {
+                                    setSelectedBotIds(selectedBotIds.filter((id) => id !== bot.id));
+                                  }
+                                }}
+                                style={{ cursor: "pointer", width: 15, height: 15 }}
+                              />
+                            </td>
+                            <td style={{ padding: "10px 12px", fontWeight: 600, color: "#1A252C" }}>{fullName}</td>
+                            <td style={{ padding: "10px 12px", color: "#1F78B4" }}>{bot.email}</td>
+                            <td style={{ padding: "10px 12px", color: "#556B73" }}>{bot.source || bot.segment || "Website"}</td>
+                            <td style={{ padding: "10px 12px", color: "#556B73" }}>
+                              {bot.created_at ? bot.created_at.split("T")[0] : bot.date || "--"}
+                            </td>
+                            <td style={{ padding: "10px 12px", color: "#C0392B", fontSize: 12 }}>
+                              {bot.email === "jack@sbkenterprisesinc.com" || bot.email === "jmhelmer@bsu.edu"
+                                ? "Resend hard bounce & known bot"
+                                : bot.created_at?.startsWith("2026-09-")
+                                ? "Sept 2026 burst bot storm"
+                                : "Automated machine pattern"}
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              <div style={{ marginTop: 20, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontSize: 13, color: "#6B7A70" }}>
+                  Selected: <strong>{selectedBotIds.length}</strong> of {suspectedBots.length} suspected bots
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowBotReviewModal(false)}
+                  className="btn-pill"
+                  style={{ padding: "8px 24px", border: "1px solid #ccc", background: "#fff", cursor: "pointer" }}
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         )}

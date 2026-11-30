@@ -94,7 +94,7 @@ export async function POST(req: Request) {
           <h3 style="margin: 0 0 10px 0; color: #1f78b4; font-size: 16px;">Invoice Summary</h3>
           <p style="margin: 3px 0; font-size: 14px;"><strong>Invoice Number:</strong> ${invoice.number}</p>
           <p style="margin: 3px 0; font-size: 14px;"><strong>Issue Date:</strong> ${invoice.issued}</p>
-          {!isPaid ? `<p style="margin: 3px 0; font-size: 14px; color: #D68910;"><strong>Due Date:</strong> ${invoice.due}</p>` : ""}
+          ${!isPaid ? `<p style="margin: 3px 0; font-size: 14px; color: #D68910;"><strong>Due Date:</strong> ${invoice.due}</p>` : ""}
           <p style="margin: 3px 0; font-size: 14px;"><strong>Status:</strong> <span style="text-transform: uppercase; font-weight: bold; color: ${isPaid ? "#45A027" : "#D68910"};">${clientStatusLabel}</span></p>
         </div>
 
