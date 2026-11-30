@@ -40,6 +40,10 @@ export function generateInvoicePdfBuffer(data: PdfInvoiceData): Promise<Buffer> 
       doc.on("error", (err) => reject(err));
 
       const isPaid = data.status?.toLowerCase() === "paid";
+      // Draft is an internal admin state only; client-facing PDF status displays DUE or PAID
+      const displayStatus = isPaid
+        ? "PAID"
+        : (data.status?.toLowerCase() === "draft" || !data.status ? "DUE" : data.status.toUpperCase());
       const primaryBlue = "#1F78B4";
       const darkInk = "#1C313A";
       const mutedText = "#556B73";
@@ -137,7 +141,7 @@ export function generateInvoicePdfBuffer(data: PdfInvoiceData): Promise<Buffer> 
       doc
         .font("Helvetica-Bold")
         .fillColor(statusColor)
-        .text((data.status || "DUE").toUpperCase(), rightX + 95, metaTop + 32, { align: "right" });
+        .text(displayStatus, rightX + 95, metaTop + 32, { align: "right" });
 
       // ── ITEMS TABLE ──
       const tableTop = 185;

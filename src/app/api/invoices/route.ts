@@ -64,6 +64,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Recipient email address is missing." }, { status: 400 });
       }
 
+      const isPaid = invoice.status?.toLowerCase() === "paid";
+      // Draft is an internal admin state only; sending an invoice sets status to Paid or Due/Sent
+      const effectiveStatus = isPaid ? "Paid" : "Due";
+      const clientStatusLabel = isPaid ? "PAID" : "DUE";
+
       // Render Email HTML Body Content
       const itemsHtml = (invoice.items || [])
         .map(
@@ -89,8 +94,8 @@ export async function POST(req: Request) {
           <h3 style="margin: 0 0 10px 0; color: #1f78b4; font-size: 16px;">Invoice Summary</h3>
           <p style="margin: 3px 0; font-size: 14px;"><strong>Invoice Number:</strong> ${invoice.number}</p>
           <p style="margin: 3px 0; font-size: 14px;"><strong>Issue Date:</strong> ${invoice.issued}</p>
-          ${invoice.status?.toLowerCase() !== "paid" ? `<p style="margin: 3px 0; font-size: 14px; color: #D68910;"><strong>Due Date:</strong> ${invoice.due}</p>` : ""}
-          <p style="margin: 3px 0; font-size: 14px;"><strong>Status:</strong> <span style="text-transform: uppercase; font-weight: bold; color: ${invoice.status?.toLowerCase() === "paid" ? "#45A027" : "#D68910"};">${invoice.status}</span></p>
+          {!isPaid ? `<p style="margin: 3px 0; font-size: 14px; color: #D68910;"><strong>Due Date:</strong> ${invoice.due}</p>` : ""}
+          <p style="margin: 3px 0; font-size: 14px;"><strong>Status:</strong> <span style="text-transform: uppercase; font-weight: bold; color: ${isPaid ? "#45A027" : "#D68910"};">${clientStatusLabel}</span></p>
         </div>
 
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 14px;">
@@ -119,7 +124,7 @@ export async function POST(req: Request) {
         number: invoice.number || "SD-2026-001",
         issued: invoice.issued || "",
         due: invoice.due || "",
-        status: invoice.status || "DUE",
+        status: effectiveStatus,
         clientName: invoice.clientName || "Valued Client",
         clientEmail: recipient,
         paymentNotice: invoice.paymentNotice || "Payment due within 14 days via TWINT (+41 79 854 97 52) or bank transfer.",
@@ -162,18 +167,24 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: resendData.message || "Failed to send email via Resend" }, { status: 500 });
       }
 
-      // Update Supabase CRM & email_sent status
+      // Update Supabase CRM & email_sent status (finalize out of Draft into Due/Paid)
       const supabase = getSupabase();
       if (supabase) {
         await supabase
           .from("invoices")
-          .update({ email_sent: true })
+          .update({
+            email_sent: true,
+            status: effectiveStatus,
+          })
           .eq("invoice_number", invoice.number);
       }
 
       // Update fallback
       const existing = fallbackInvoices.find((i) => i.number === invoice.number);
-      if (existing) existing.emailSent = true;
+      if (existing) {
+        existing.emailSent = true;
+        existing.status = effectiveStatus;
+      }
 
       return NextResponse.json({ success: true, message: `Invoice sent to ${recipient} via hello@susidavies.com!`, resendData });
     }

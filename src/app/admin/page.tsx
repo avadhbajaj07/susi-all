@@ -306,7 +306,7 @@ export default function AdminPage() {
   const [invClientEmail, setInvClientEmail] = useState("");
   const [invIssueDate, setInvIssueDate] = useState("");
   const [invDueDate, setInvDueDate] = useState("");
-  const [invStatus, setInvStatus] = useState("draft");
+  const [invStatus, setInvStatus] = useState("Due");
   const [invPaymentNotice, setInvPaymentNotice] = useState("");
   const [invPaymentMethod, setInvPaymentMethod] = useState("Bank transfer or TWINT (+41 79 854 97 52)");
 
@@ -397,10 +397,14 @@ export default function AdminPage() {
     }
 
     try {
+      // Finalize status: sending an invoice automatically sets it to Due (or Paid)
+      const finalStatus = invToDelivery.status === "Paid" ? "Paid" : "Due";
+      const deliveryPayload = { ...invToDelivery, status: finalStatus };
+
       const res = await fetch("/api/invoices", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "send-email", invoice: invToDelivery }),
+        body: JSON.stringify({ action: "send-email", invoice: deliveryPayload }),
       });
 
       const data = await res.json();
@@ -426,14 +430,17 @@ export default function AdminPage() {
         }),
       }).catch(() => {});
 
-      // Mark emailSent = true
+      // Mark emailSent = true and finalize status out of draft
       setInvoices(
         invoices.map((inv) =>
           inv.number === invToDelivery.number || inv.id === invToDelivery.id
-            ? { ...inv, emailSent: true }
+            ? { ...inv, emailSent: true, status: finalStatus }
             : inv
         )
       );
+      if (invNumber === invToDelivery.number) {
+        setInvStatus(finalStatus);
+      }
 
       alert(`✓ Invoice ${invToDelivery.number} successfully emailed to ${invToDelivery.clientEmail || invToDelivery.email} via hello@susidavies.com!`);
     } catch (err: any) {
@@ -1542,10 +1549,11 @@ export default function AdminPage() {
                         className="form-input"
                         value={invStatus}
                         onChange={(e) => setInvStatus(e.target.value)}
-                        style={{ fontWeight: 700, color: invStatus === "Paid" ? "#45A027" : "#D68910" }}
+                        style={{ fontWeight: 700, color: invStatus === "Paid" ? "#45A027" : invStatus === "Draft" ? "#6B7A70" : "#D68910" }}
                       >
                         <option value="Due">Due / Pending Payment</option>
                         <option value="Paid">Paid</option>
+                        <option value="Draft">Draft (Internal Only)</option>
                       </select>
                     </div>
                     <div>

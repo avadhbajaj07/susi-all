@@ -25,6 +25,10 @@ export interface InvoiceData {
 
 export function SusiInvoiceTemplate({ data }: { data: InvoiceData }) {
   const isPaid = data.status?.toLowerCase() === "paid";
+  // Draft is only an internal admin state; client-facing invoice view never displays "DRAFT"
+  const clientStatus = isPaid
+    ? "PAID"
+    : (data.status?.toLowerCase() === "draft" || !data.status ? "DUE" : data.status.toUpperCase());
 
   return (
     <div className="susi-invoice-paper">
@@ -300,7 +304,7 @@ export function SusiInvoiceTemplate({ data }: { data: InvoiceData }) {
                   <tr>
                     <td className="lbl">Payment Status:</td>
                     <td className="val" style={{ textTransform: "uppercase", fontWeight: 700, color: isPaid ? "#45A027" : "#D68910" }}>
-                      {data.status || "DUE"}
+                      {clientStatus}
                     </td>
                   </tr>
                 </tbody>
