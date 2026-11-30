@@ -36,10 +36,52 @@ export default function RetreatsPage() {
     <main>
       <SiteHeader />
 
+      {/* Structured Data: Schema.org Event JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Event",
+            "name": "Yoga & Climbing Retreat",
+            "description": "Yoga & Climbing Retreat with Susi Davies in Peloponnese, Greece. June 3–10, 2028. Daily yoga, climbing, breathwork, and restorative practice.",
+            "startDate": "2028-06-03",
+            "endDate": "2028-06-10",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "location": {
+              "@type": "Place",
+              "name": "Leonidio, Peloponnese, Greece",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Leonidio",
+                "addressRegion": "Peloponnese",
+                "addressCountry": "GR"
+              }
+            },
+            "image": [
+              "https://susidavies.com/images/retreat/susidavies_retreat3.jpg"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "url": "https://susidavies.com/retreats",
+              "priceCurrency": "CHF",
+              "description": "To be advised",
+              "availability": "https://schema.org/PreOrder"
+            },
+            "organizer": {
+              "@type": "Person",
+              "name": "Susi Davies",
+              "url": "https://susidavies.com"
+            }
+          })
+        }}
+      />
+
       {/* Hero Banner */}
       <section className="page-banner">
         <div>
-          <h1>Yoga, Wellness &amp; Meditation Retreat – Peloponnese, Greece</h1>
+          <h1>Yoga &amp; Climbing Retreat – Peloponnese, Greece</h1>
         </div>
         <span className="page-banner-arrow">⌄</span>
       </section>
@@ -48,13 +90,13 @@ export default function RetreatsPage() {
         {/* Intro Info */}
         <section style={{ textAlign: "center", marginBottom: 60 }}>
           <span className="eyebrow" style={{ color: "var(--blue)", fontSize: 14 }}>
-            11–17 October 2026 · Greece
+            June 3–10, 2028 · Leonidio, Greece
           </span>
           <h2 className="section-heading" style={{ margin: "12px 0 24px" }}>
-            Yoga, Wellness &amp; Meditation Retreat in Greece
+            Yoga &amp; Climbing Retreat in Greece
           </h2>
           <p className="body-text" style={{ maxWidth: 760, margin: "0 auto 30px" }}>
-            Set at Sampatiki Suites in Leonidio, this restorative retreat is a space to slow down, reconnect, and rediscover your essential calm through daily practice, nourishing food, and time in nature.
+            A retreat combining the mindful movement of yoga with the adventure and challenge of rock climbing. Find balance between strength and relaxation, explore new heights, and reconnect with yourself and nature. The retreat includes yoga sessions, climbing experiences, time to unwind, and the opportunity to connect with like-minded people.
           </p>
           <Link href="#enquire-form" className="btn-pill btn-pill-cyan">
             REGISTER YOUR INTEREST
@@ -66,7 +108,7 @@ export default function RetreatsPage() {
           <div className="image-card-rounded">
             <Image
               src="/images/retreat/susidavies_retreat3.jpg"
-              alt="Sampatiki Suites Greece Aerial View"
+              alt="Yoga & Climbing Retreat Location, Greece 2028"
               width={1100}
               height={580}
               priority
@@ -88,13 +130,13 @@ export default function RetreatsPage() {
             </div>
           </div>
           <div className="col-content">
-            <span className="eyebrow">A sanctuary by the sea</span>
-            <h2 className="section-heading">Yoga, Wellness &amp; Meditation Retreat in Greece</h2>
+            <span className="eyebrow">For all levels</span>
+            <h2 className="section-heading">Yoga &amp; Climbing Retreat in Greece</h2>
             <p className="body-text">
-              Immerse yourself in 7 days of revitalising yoga, mindful breathwork, and deep relaxation set against the breathtaking backdrop of the Peloponnese coastline.
+              A retreat combining the mindful movement of yoga with the adventure and challenge of rock climbing. Find balance between strength and relaxation, explore new heights, and reconnect with yourself and nature.
             </p>
             <p className="body-text">
-              Each day includes morning dynamic movement, afternoon restorative practice, guided meditation, and fresh Mediterranean cuisine.
+              The retreat includes yoga sessions, climbing experiences, time to unwind, and the opportunity to connect with like-minded people.
             </p>
           </div>
         </section>
@@ -135,10 +177,38 @@ export default function RetreatsPage() {
             </div>
           </div>
           <div className="col-content">
-            <span className="eyebrow">Luxury Accommodation</span>
+            <span className="eyebrow">Retreat Accommodation</span>
             <h2 className="section-heading">ACCOMMODATION &amp; APARTMENTS</h2>
             <p className="body-text">
-              Sampatiki Suites offer elegant, air-conditioned rooms with private balconies, sea views, high-speed Wi-Fi, and luxurious amenities designed for deep rest.
+              Set in Leonidio, Peloponnese, the retreat venue offers comfortable, air-conditioned rooms with stunning views, high-speed Wi-Fi, and all the amenities needed for deep rest and recovery.
+            </p>
+            <p className="body-text">
+              Full accommodation details to be confirmed. Register your interest below to be notified when all details are released.
+            </p>
+          </div>
+        </section>
+
+        {/* Outdoor Rock Climbing Section */}
+        <section className="grid-2col-alt" style={{ marginTop: 70, marginBottom: 70 }}>
+          <div className="col-media">
+            <div className="image-card-rounded">
+              <Image
+                src="/images/retreat/susidavies_retreat18.jpg"
+                alt="Outdoor Rock Climbing - Leonidio Greece"
+                width={500}
+                height={400}
+                style={{ width: "100%", height: "auto", objectFit: "contain" }}
+              />
+            </div>
+          </div>
+          <div className="col-content">
+            <span className="eyebrow">Outdoor Rock Climbing</span>
+            <h2 className="section-heading">3 Afternoons of Outdoor Climbing</h2>
+            <p className="body-text">
+              3 afternoons outdoor rock climbing with personalised coaching and guidance. Adapted to individual ability and experience. All climbing gear provided.
+            </p>
+            <p className="body-text" style={{ fontStyle: "italic", color: "var(--muted)" }}>
+              For all levels — no experience necessary.
             </p>
           </div>
         </section>
@@ -147,18 +217,18 @@ export default function RetreatsPage() {
         <section className="pricing-grid">
           <div className="pricing-card">
             <h3>Twin share</h3>
-            <div className="price">CHF 1,810</div>
-            <p>Per person in a shared twin suite. A non-refundable CHF 350 deposit secures your reservation.</p>
+            <div className="price">To be advised</div>
+            <p>Price to be announced. Register your interest below to be notified when pricing is released.</p>
           </div>
           <div className="pricing-card">
             <h3>Sole occupancy</h3>
-            <div className="price">CHF 2,260</div>
-            <p>Private luxury suite for single occupancy. A non-refundable CHF 350 deposit secures your reservation.</p>
+            <div className="price">To be advised</div>
+            <p>Private suite option available. Register your interest below to be notified when pricing is released.</p>
           </div>
         </section>
 
         <p className="body-text" style={{ textAlign: "center", marginBottom: 70, fontSize: 13 }}>
-          Includes accommodation, all yoga sessions and props, brunches, dinners, snacks, tea and coffee. Flights, transfers, excursions and massages are not included.
+          Includes accommodation, all yoga sessions and props, outdoor climbing with all gear, brunches, dinners, snacks, tea and coffee. Flights and transfers not included.
         </p>
 
         {/* Filterable Photo Gallery */}
