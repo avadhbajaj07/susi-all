@@ -81,6 +81,9 @@ export default function ImpressumPage() {
               <p style={{ margin: 0 }}>
                 <strong>Authorized Representative:</strong> Susi Davies
               </p>
+              <p style={{ margin: 0 }}>
+                <strong>UID Rego Nr. (Swiss Enterprise Identification Number):</strong> CHE-445.028.008
+              </p>
             </div>
           </section>
 
@@ -100,12 +103,11 @@ export default function ImpressumPage() {
                 <strong>Legal Form:</strong> <em>[To be confirmed by client — e.g. Sole Proprietorship / Einzelfirma]</em>
               </p>
               <p style={{ margin: 0 }}>
-                <strong>Commercial Register / UID Number:</strong>{" "}
-                <em>[To be confirmed by client — enter CHE-XXX.XXX.XXX if registered, or confirm exempt / not registered]</em>
+                <strong>UID Number:</strong> CHE-445.028.008 (Confirmed)
               </p>
               <p style={{ margin: 0 }}>
-                <strong>VAT / MWST Number:</strong>{" "}
-                <em>[To be confirmed by client — enter CHE-XXX.XXX.XXX MWST if VAT-registered, or confirm exempt under Swiss turnover threshold]</em>
+                <strong>VAT / MWST Status:</strong>{" "}
+                <em>[To be confirmed by client — confirm whether VAT-registered under CHE-445.028.008 MWST or VAT-exempt under Swiss turnover threshold]</em>
               </p>
             </div>
           </section>
