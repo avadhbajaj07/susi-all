@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Yoga & Climbing Retreat – Greece 2028 | Susi Davies",
+  title: "Yoga & Climbing Retreat – Leonidio, Greece (June 3–10, 2028)",
   description:
-    "Join Susi Davies for the Yoga & Climbing Retreat in Leonidio, Greece, June 3–10, 2028. For all levels. Daily yoga, 3 afternoons of outdoor rock climbing with personalised coaching. All climbing gear provided. Price to be advised.",
+    "Join Susi Davies for the Yoga & Climbing Retreat in Leonidio, Greece (June 3–10, 2028). For all levels, daily yoga, 3 afternoons outdoor climbing, price TBA.",
+  alternates: {
+    canonical: "https://susidavies.com/retreats",
+  },
   openGraph: {
     title: "Yoga & Climbing Retreat – Greece, June 2028 | Susi Davies",
     description:

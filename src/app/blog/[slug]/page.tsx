@@ -28,6 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: {
+      canonical: `https://susidavies.com/blog/${post.slug}`,
+    },
     openGraph: {
       title,
       description,
@@ -159,7 +162,10 @@ export default async function SingleBlogPostPage({ params }: Props) {
             <img
               src={post.image}
               alt={post.title}
-              style={{ width: "100%", maxHeight: 480, objectFit: "cover", display: "block" }}
+              width={820}
+              height={480}
+              decoding="async"
+              style={{ width: "100%", height: "auto", maxHeight: 480, objectFit: "cover", display: "block" }}
             />
           </div>
         )}
