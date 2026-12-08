@@ -83,8 +83,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           "Yoga, functional movement therapy, remedial techniques, breathwork, teacher mentoring, and retreats led by Susi Davies in Thalwil, Zurich, Switzerland and online.",
         address: {
           "@type": "PostalAddress",
-          streetAddress: "Gewerbestrasse 24",
-          postalCode: "8800",
           addressLocality: "Thalwil",
           addressRegion: "ZH",
           addressCountry: "CH",

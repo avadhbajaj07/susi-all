@@ -50,7 +50,7 @@ Weekly Live Online Classes (CHF 25.– · TWINT accepted):
 • Tuesday Midday: 11:45 – 12:45
 • Wednesday Morning: 09:00 – 10:00
 
-Private 1-on-1 Sessions & Mentoring are also available at Gewerbestrasse 24, Thalwil or online via video call.
+Private 1-on-1 Sessions & Mentoring are also available in Thalwil / Zurich or online via video call.
 
 --- UPCOMING WORKSHOP ---
 The Essence of Vinyasa Flow with Susi Davies

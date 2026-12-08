@@ -65,9 +65,9 @@ export default function PrivacyPolicyPage() {
           <section>
             <h3 style={{ fontSize: 24, marginBottom: 10 }}>1. Data Controller</h3>
             <p className="body-text">
-              <strong>{site.name}</strong> (Susi Davies Studio)
+              <strong>{site.name}</strong>
               <br />
-              {site.address}, Switzerland
+              Thalwil, Switzerland
               <br />
               Email:{" "}
               <a href={`mailto:${site.email}`} style={{ color: "var(--blue)", textDecoration: "underline" }}>

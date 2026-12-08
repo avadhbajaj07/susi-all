@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Book a Session with Susi Davies",
     description:
-      "Schedule private sessions at Gewerbestrasse 24, 8800 Thalwil or live online classes via Teams.",
+      "Schedule private sessions in Thalwil or live online classes via Teams.",
     url: "https://susidavies.com/book",
     images: [{ url: "/images/susi-davies13.jpg", alt: "Book a yoga session with Susi Davies" }],
   },

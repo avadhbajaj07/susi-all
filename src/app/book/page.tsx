@@ -375,8 +375,8 @@ function BookPageContent() {
                 <div style={{ display: "flex", gap: 12, marginBottom: 14 }}>
                   <MapPin size={20} color="var(--blue)" style={{ flexShrink: 0, marginTop: 3 }} />
                   <div>
-                    <strong style={{ fontSize: 15, color: "var(--ink-body)" }}>Thalwil Studio, Switzerland</strong>
-                    <p style={{ fontSize: 14, color: "var(--muted)", margin: 0 }}>Gewerbestrasse 24, 8800 Thalwil</p>
+                    <strong style={{ fontSize: 15, color: "var(--ink-body)" }}>Thalwil &amp; Zurich Area, Switzerland</strong>
+                    <p style={{ fontSize: 14, color: "var(--muted)", margin: 0 }}>Location shared upon booking confirmation</p>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 12 }}>

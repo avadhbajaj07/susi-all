@@ -35,7 +35,7 @@ export async function sendBookingConfirmation({ clientName, clientEmail, service
       <div style="background-color: #eef8fc; padding: 18px; border-radius: 10px; margin: 20px 0;">
         <p style="margin: 4px 0;"><strong>Service:</strong> ${serviceName}</p>
         <p style="margin: 4px 0;"><strong>Date & Time:</strong> ${date} at ${time}</p>
-        <p style="margin: 4px 0;"><strong>Location:</strong> Gewerbestrasse 24, 8800 Thalwil (or Online link)</p>
+        <p style="margin: 4px 0;"><strong>Location:</strong> Thalwil, Switzerland (or Online link)</p>
       </div>
       <p>Namaste,<br/>Susi Davies</p>
     </div>
@@ -56,7 +56,7 @@ export async function sendBroadcastNewsletter({ subject, content, recipientEmail
       </div>
       <div style="border-top: 1px solid #d5e3ec; padding-top: 15px; font-size: 13px; color: #666; text-align: center;">
         <p>Namaste — May you move with grace, breathe with ease, and live with intention.</p>
-        <p><a href="https://susidavies.com" style="color: #1f78b4; text-decoration: none;">susidavies.com</a> · Gewerbestrasse 24, 8800 Thalwil</p>
+        <p><a href="https://susidavies.com" style="color: #1f78b4; text-decoration: none;">susidavies.com</a> · Thalwil, Switzerland</p>
       </div>
     </div>
   `;

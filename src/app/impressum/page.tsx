@@ -44,9 +44,6 @@ export default function ImpressumPage() {
                 <strong>Owner / Name:</strong> {site.name}
               </p>
               <p style={{ margin: 0 }}>
-                <strong>Address:</strong> {site.address}, Switzerland
-              </p>
-              <p style={{ margin: 0 }}>
                 <strong>Email Address:</strong>{" "}
                 <a href={`mailto:${site.email}`} style={{ color: "var(--blue)", textDecoration: "underline" }}>
                   {site.email}

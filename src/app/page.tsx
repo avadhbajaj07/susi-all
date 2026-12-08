@@ -54,7 +54,7 @@ const faqJsonLd = {
       name: "Where is Susi Davies Studio located, and are sessions available online?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Susi Davies Studio is located at Gewerbestrasse 24, 8800 Thalwil, Zurich, Switzerland. Private 1-on-1 sessions, mentoring, and weekly Dynamic Movement classes are available both in person and live online worldwide via Teams or Zoom.",
+        text: "Susi Davies is based in Thalwil, Zurich, Switzerland. Private 1-on-1 sessions, mentoring, and weekly Dynamic Movement classes are available both in person and live online worldwide via Teams or Zoom.",
       },
     },
     {

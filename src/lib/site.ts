@@ -2,7 +2,7 @@ export const site = {
   name: "Susi Davies",
   email: "hello@susidavies.com",
   phone: "+41 79 854 97 52",
-  address: "Gewerbestrasse 24, 8800 Thalwil",
+  address: "Thalwil, Switzerland",
   nav: [
     { href: "/retreats", label: "Retreats" },
     { href: "/coaching-mentoring", label: "Coaching & mentoring" },

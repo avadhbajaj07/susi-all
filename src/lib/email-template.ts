@@ -121,7 +121,7 @@ export function renderSusiEmailTemplate({ title, preheader, bodyHtml, recipientN
       </table>
 
       <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #EAE4D8; font-family: 'Open Sans', Helvetica, Arial, sans-serif; font-size: 11.5px; color: #6B7A70; line-height: 1.6;">
-        <div>Susi Davies Studio · Gewerbestrasse 24, 8800 Thalwil, Switzerland</div>
+        <div>Susi Davies · Thalwil, Switzerland</div>
         <div style="margin-top: 4px;">
           <a href="${unsubscribeUrl}" style="color: #1f78b4; text-decoration: underline;">Unsubscribe</a>
           &nbsp;&middot;&nbsp;
