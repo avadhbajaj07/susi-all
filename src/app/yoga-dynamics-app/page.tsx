@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -12,7 +13,7 @@ export default function YogaDynamicsAppPage() {
   const [appMsg, setAppMsg] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [isHumanVerified, setIsHumanVerified] = useState(false);
-  const [subscribeNewsletter, setSubscribeNewsletter] = useState(true);
+  const [subscribeNewsletter, setSubscribeNewsletter] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
@@ -65,10 +66,13 @@ export default function YogaDynamicsAppPage() {
         <section className="grid-2col-alt">
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies2.jpg"
-                alt="Susi Davies Dynamic Yoga App"
-                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px", objectFit: "cover" }}
+                alt="Susi Davies demonstrating dynamic yoga flow for the Dynamic Yoga App"
+                width={1039}
+                height={1599}
+                sizes="(max-width: 958px) 100vw, 50vw"
+                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
           </div>
@@ -99,10 +103,13 @@ export default function YogaDynamicsAppPage() {
         <section className="grid-2col" style={{ marginTop: 60 }}>
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies13.jpg"
-                alt="Susi Davies App Practice"
-                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px", objectFit: "cover" }}
+                alt="Susi Davies in a mindful seated yoga and breathwork practice"
+                width={2048}
+                height={688}
+                sizes="(max-width: 958px) 100vw, 50vw"
+                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
           </div>
@@ -172,16 +179,20 @@ export default function YogaDynamicsAppPage() {
                   />
 
                   {/* Newsletter Subscription Opt-in */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
                     <input
                       type="checkbox"
                       id="subCheckApp"
                       checked={subscribeNewsletter}
                       onChange={(e) => setSubscribeNewsletter(e.target.checked)}
-                      style={{ width: 18, height: 18, cursor: "pointer", accentColor: "#2691BA" }}
+                      style={{ width: 18, height: 18, marginTop: 2, cursor: "pointer", accentColor: "#2691BA" }}
                     />
-                    <label htmlFor="subCheckApp" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
-                      📩 Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights
+                    <label htmlFor="subCheckApp" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500, lineHeight: 1.45 }}>
+                      Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights (optional — see{" "}
+                      <Link href="/privacy-policy" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                        Privacy Policy
+                      </Link>
+                      ).
                     </label>
                   </div>
 

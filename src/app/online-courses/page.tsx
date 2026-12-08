@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BookingDisclaimer } from "@/components/booking-disclaimer";
 import { Calendar, Clock, Video, CheckCircle2, Award, Sparkles, ArrowRight } from "lucide-react";
 
 export default function OnlineCoursesPage() {
@@ -31,10 +32,13 @@ export default function OnlineCoursesPage() {
         <section className="grid-2col-alt" style={{ marginBottom: 80 }}>
           <div className="col-media">
             <div className="image-card-rounded" style={{ borderRadius: 24, overflow: "hidden", boxShadow: "0 12px 40px rgba(0,0,0,0.08)" }}>
-              <img
+              <Image
                 src="/images/susi-davies16.jpg"
-                alt="Practice with Susi Davies online"
-                style={{ width: "100%", height: "auto", display: "block", objectFit: "cover" }}
+                alt="Susi Davies teaching live online dynamic movement and yoga sessions"
+                width={2048}
+                height={1552}
+                sizes="(max-width: 958px) 100vw, 50vw"
+                style={{ width: "100%", height: "auto", display: "block" }}
               />
             </div>
           </div>
@@ -303,6 +307,10 @@ export default function OnlineCoursesPage() {
               </Link>
             </div>
 
+          </div>
+
+          <div style={{ maxWidth: 820, margin: "28px auto 0" }}>
+            <BookingDisclaimer context="online" />
           </div>
         </section>
 

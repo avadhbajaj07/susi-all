@@ -5,8 +5,11 @@ export function SiteFooter() {
     <footer className="site-footer">
       <Link href="/" aria-label="Susi Davies home" className="footer-logo-wrap">
         <img
-          src="/images/susi-davies-logo-white-official.png"
+          src="/images/susi-davies-logo-white-official.webp"
           alt="Susi Davies Logo"
+          width={75}
+          height={75}
+          loading="lazy"
           className="footer-logo-img"
         />
       </Link>
@@ -14,7 +17,11 @@ export function SiteFooter() {
         <Link href="/">Home</Link>
         <Link href="/private-sessions">Private Sessions</Link>
         <Link href="/blog">Blog &amp; Journal</Link>
-        <Link href="/contact-us">Contact Us</Link>
+        <Link href="/blog#newsletter">Newsletter</Link>
+        <Link href="/contact-us">Contact</Link>
+        <Link href="/yoga-disclaimer">Yoga Disclaimer</Link>
+        <Link href="/impressum">Impressum / Legal Notice</Link>
+        <Link href="/privacy-policy">Privacy Policy</Link>
       </nav>
       <div className="footer-copyright" style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "center" }}>
         <span style={{ color: "#FFFFFF" }}>SUSI DAVIES &copy; {new Date().getFullYear()}. All Rights Reserved.</span>

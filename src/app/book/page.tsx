@@ -3,8 +3,10 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BookingDisclaimer } from "@/components/booking-disclaimer";
 import { Calendar, Clock, CheckCircle2, MapPin, Video } from "lucide-react";
 
 const sessionTypes = [
@@ -60,7 +62,7 @@ function BookPageContent() {
   const [honeypot, setHoneypot] = useState("");
   const [isHumanVerified, setIsHumanVerified] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [subscribeNewsletter, setSubscribeNewsletter] = useState(true);
+  const [subscribeNewsletter, setSubscribeNewsletter] = useState(false);
   const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
 
   // Handle URL query parameters on initial mount (e.g. /book?session=online-class&slot=wed-morning)
@@ -145,20 +147,9 @@ function BookPageContent() {
   };
 
   return (
-    <main>
-      <SiteHeader />
-
-      {/* Page Hero Banner */}
-      <section className="page-banner">
-        <div>
-          <h1>Book a Session with Susi</h1>
-        </div>
-        <span className="page-banner-arrow">⌄</span>
-      </section>
-
-      <div className="container">
-        {/* Intro */}
-        <section style={{ textAlign: "center", marginBottom: 60 }}>
+    <div className="container">
+      {/* Intro */}
+      <section style={{ textAlign: "center", marginBottom: 60 }}>
           <span className="eyebrow" style={{ color: "var(--blue)", fontSize: 14 }}>
             Private &amp; Group Reservations
           </span>
@@ -323,17 +314,24 @@ function BookPageContent() {
                       autoComplete="off"
                     />
 
+                    {/* Participation Disclaimer */}
+                    <BookingDisclaimer context={selectedSession === "online-class" ? "online" : "private"} />
+
                     {/* Newsletter Subscription Opt-in */}
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
                       <input
                         type="checkbox"
                         id="subCheckBook"
                         checked={subscribeNewsletter}
                         onChange={(e) => setSubscribeNewsletter(e.target.checked)}
-                        style={{ width: 18, height: 18, cursor: "pointer", accentColor: "#2691BA" }}
+                        style={{ width: 18, height: 18, marginTop: 2, cursor: "pointer", accentColor: "#2691BA" }}
                       />
-                      <label htmlFor="subCheckBook" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
-                        📩 Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights
+                      <label htmlFor="subCheckBook" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500, lineHeight: 1.45 }}>
+                        Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights (optional — see{" "}
+                        <Link href="/privacy-policy" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                          Privacy Policy
+                        </Link>
+                        ).
                       </label>
                     </div>
 
@@ -362,10 +360,13 @@ function BookPageContent() {
             {/* Right: Susi Photo & Session Info Card */}
             <div className="col-media">
               <div className="image-card-rounded" style={{ marginBottom: 30 }}>
-                <img
+                <Image
                   src="/images/susi-davies13.jpg"
-                  alt="Susi Davies yoga posture stretch"
-                  style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px", objectFit: "cover" }}
+                  alt="Susi Davies seated yoga and movement stretch in Thalwil studio"
+                  width={2048}
+                  height={688}
+                  sizes="(max-width: 958px) 100vw, 45vw"
+                  style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
                 />
               </div>
 
@@ -388,18 +389,29 @@ function BookPageContent() {
               </div>
             </div>
           </section>
-        )}
-      </div>
-
-      <SiteFooter />
-    </main>
+      )}
+    </div>
   );
 }
 
 export default function BookPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>Loading...</div>}>
-      <BookPageContent />
-    </Suspense>
+    <main>
+      <SiteHeader />
+
+      {/* Page Hero Banner */}
+      <section className="page-banner">
+        <div>
+          <h1>Book a Session with Susi</h1>
+        </div>
+        <span className="page-banner-arrow">⌄</span>
+      </section>
+
+      <Suspense fallback={<div className="container" style={{ minHeight: "50vh", display: "flex", alignItems: "center", justifyContent: "center" }}>Loading booking options...</div>}>
+        <BookPageContent />
+      </Suspense>
+
+      <SiteFooter />
+    </main>
   );
 }

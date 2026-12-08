@@ -148,7 +148,7 @@ export default function JournalPage() {
         </section>
 
         {/* Journal Subscription Card */}
-        <section className="contact-form-card" style={{ maxWidth: 850, margin: "0 auto 80px", textAlign: "center", padding: "50px 40px" }}>
+        <section id="newsletter" className="contact-form-card" style={{ maxWidth: 850, margin: "0 auto 80px", textAlign: "center", padding: "50px 40px" }}>
           <div style={{ margin: "0 auto 15px", width: 50, height: 50, borderRadius: "50%", background: "rgba(38,145,186,0.1)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--blue)" }}>
             <BookOpen size={24} />
           </div>
@@ -206,6 +206,17 @@ export default function JournalPage() {
                   🔒 I am human (Not a spam robot)
                 </label>
               </div>
+              <p style={{ fontSize: 12.5, color: "var(--muted)", margin: "4px 0 0", lineHeight: 1.5 }}>
+                We use double opt-in and only send Susi&apos;s updates. Read our{" "}
+                <Link href="/privacy-policy" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                  Privacy Policy
+                </Link>{" "}
+                or{" "}
+                <Link href="/unsubscribe" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                  unsubscribe anytime
+                </Link>
+                .
+              </p>
             </form>
           )}
         </section>

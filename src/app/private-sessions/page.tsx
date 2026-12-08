@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BookingDisclaimer } from "@/components/booking-disclaimer";
 import { MapPin, Video, User, Calendar, Clock, CheckCircle2, ChevronDown } from "lucide-react";
 
 const sessionTypes = [
@@ -33,7 +36,7 @@ export default function PrivateSessionsPage() {
   });
   const [honeypot, setHoneypot] = useState("");
   const [isHumanVerified, setIsHumanVerified] = useState(false);
-  const [subscribeNewsletter, setSubscribeNewsletter] = useState(true);
+  const [subscribeNewsletter, setSubscribeNewsletter] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
 
@@ -94,10 +97,13 @@ export default function PrivateSessionsPage() {
         <section className="grid-2col-alt">
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies4.jpg"
-                alt="Susi Davies Private Sessions"
-                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px", objectFit: "cover" }}
+                alt="Susi Davies guiding a private one-to-one yoga and movement therapy session"
+                width={1431}
+                height={1600}
+                sizes="(max-width: 958px) 100vw, 50vw"
+                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
           </div>
@@ -153,10 +159,13 @@ export default function PrivateSessionsPage() {
         <section className="grid-2col" style={{ marginTop: 70 }}>
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies5.jpg"
-                alt="Susi Davies Focus Pose"
-                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px", objectFit: "cover" }}
+                alt="Susi Davies demonstrating alignment and breath-led balance pose"
+                width={978}
+                height={1600}
+                sizes="(max-width: 958px) 100vw, 50vw"
+                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
           </div>
@@ -399,17 +408,24 @@ export default function PrivateSessionsPage() {
                 autoComplete="off"
               />
 
+              {/* Participation Disclaimer */}
+              <BookingDisclaimer context={sessionMode === "online" ? "online" : "private"} />
+
               {/* Newsletter Subscription Opt-in */}
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 14, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
                 <input
                   type="checkbox"
                   id="subCheckPriv"
                   checked={subscribeNewsletter}
                   onChange={(e) => setSubscribeNewsletter(e.target.checked)}
-                  style={{ width: 18, height: 18, cursor: "pointer", accentColor: "#2691BA" }}
+                  style={{ width: 18, height: 18, marginTop: 2, cursor: "pointer", accentColor: "#2691BA" }}
                 />
-                <label htmlFor="subCheckPriv" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
-                  📩 Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights
+                <label htmlFor="subCheckPriv" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500, lineHeight: 1.45 }}>
+                  Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights (optional — see{" "}
+                  <Link href="/privacy-policy" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                    Privacy Policy
+                  </Link>
+                  ).
                 </label>
               </div>
 

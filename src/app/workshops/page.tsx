@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BookingDisclaimer } from "@/components/booking-disclaimer";
 import { MapPin, Calendar, Clock, CheckCircle2, ChevronRight, Wind, Brain, Sparkles, Users } from "lucide-react";
 
 const dates = [
@@ -30,7 +32,7 @@ export default function WorkshopsPage() {
   const [selectedDates, setSelectedDates] = useState<string[]>(["Thursday, 28 January 2027"]);
   const [honeypot, setHoneypot] = useState("");
   const [isHumanVerified, setIsHumanVerified] = useState(false);
-  const [subscribeNewsletter, setSubscribeNewsletter] = useState(true);
+  const [subscribeNewsletter, setSubscribeNewsletter] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
 
@@ -95,9 +97,12 @@ export default function WorkshopsPage() {
         <section className="grid-2col-alt" style={{ marginTop: 70, marginBottom: 70 }}>
           <div className="col-media">
             <div className="image-card-rounded" style={{ borderRadius: 24, overflow: "hidden", boxShadow: "0 14px 45px rgba(0,0,0,0.12)" }}>
-              <img
+              <Image
                 src="/images/vinyasa-flow-flyer.jpg"
-                alt="The Essence of Vinyasa Flow with Susi Davies - Official Workshop Flyer"
+                alt="The Essence of Vinyasa Flow with Susi Davies workshop flyer for 28 January 2027 at BODYTALKS Thalwil"
+                width={763}
+                height={1024}
+                sizes="(max-width: 958px) 100vw, 45vw"
                 style={{ width: "100%", height: "auto", display: "block" }}
               />
             </div>
@@ -341,17 +346,24 @@ export default function WorkshopsPage() {
                 autoComplete="off"
               />
 
+              {/* Participation Disclaimer */}
+              <BookingDisclaimer context="workshop" />
+
               {/* Newsletter Subscription Opt-in */}
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 14, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
                 <input
                   type="checkbox"
                   id="subCheckWork"
                   checked={subscribeNewsletter}
                   onChange={(e) => setSubscribeNewsletter(e.target.checked)}
-                  style={{ width: 18, height: 18, cursor: "pointer", accentColor: "#2691BA" }}
+                  style={{ width: 18, height: 18, marginTop: 2, cursor: "pointer", accentColor: "#2691BA" }}
                 />
-                <label htmlFor="subCheckWork" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
-                  📩 Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights
+                <label htmlFor="subCheckWork" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500, lineHeight: 1.45 }}>
+                  Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights (optional — see{" "}
+                  <Link href="/privacy-policy" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                    Privacy Policy
+                  </Link>
+                  ).
                 </label>
               </div>
 

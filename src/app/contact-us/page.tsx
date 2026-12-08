@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { site } from "@/lib/site";
@@ -14,7 +16,7 @@ export default function ContactPage() {
   const [isHumanVerified, setIsHumanVerified] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [subscribeNewsletter, setSubscribeNewsletter] = useState(true);
+  const [subscribeNewsletter, setSubscribeNewsletter] = useState(false);
   const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,11 +63,13 @@ export default function ContactPage() {
         <section className="grid-2col">
           <div className="col-media">
             <div className="image-card-rounded">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/images/susi-davies12.jpg"
-                alt="Susi Davies Contact"
-                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px", objectFit: "cover" }}
+                alt="Susi Davies welcoming posture at her Thalwil yoga and movement studio"
+                width={2048}
+                height={1506}
+                sizes="(max-width: 958px) 100vw, 50vw"
+                style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
           </div>
@@ -141,16 +145,20 @@ export default function ContactPage() {
                     </div>
 
                     {/* Newsletter Subscription Opt-in */}
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
+                    <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
                       <input
                         type="checkbox"
                         id="subCheckContact"
                         checked={subscribeNewsletter}
                         onChange={(e) => setSubscribeNewsletter(e.target.checked)}
-                        style={{ width: 18, height: 18, cursor: "pointer", accentColor: "#2691BA" }}
+                        style={{ width: 18, height: 18, marginTop: 2, cursor: "pointer", accentColor: "#2691BA" }}
                       />
-                      <label htmlFor="subCheckContact" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
-                        📩 Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights
+                      <label htmlFor="subCheckContact" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500, lineHeight: 1.45 }}>
+                        Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights (optional — see{" "}
+                        <Link href="/privacy-policy" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                          Privacy Policy
+                        </Link>
+                        ).
                       </label>
                     </div>
 
@@ -172,6 +180,13 @@ export default function ContactPage() {
                     <button type="submit" disabled={isSubmitting || !isHumanVerified} className="btn-pill btn-pill-cyan" style={{ width: "100%", marginTop: 5, opacity: (isSubmitting || !isHumanVerified) ? 0.7 : 1 }}>
                       {isSubmitting ? "SENDING ENQUIRY..." : "SEND ENQUIRY"}
                     </button>
+                    <p style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", marginTop: 12, marginBottom: 0 }}>
+                      By submitting this form, you acknowledge our{" "}
+                      <Link href="/privacy-policy" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                        Privacy Policy
+                      </Link>
+                      .
+                    </p>
                   </form>
                 </div>
               )}

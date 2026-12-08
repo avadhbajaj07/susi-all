@@ -76,7 +76,10 @@ function prepareSubmission(kind: string, fields: Record<string, unknown>): Prepa
     yesterday.setHours(0, 0, 0, 0);
     yesterday.setDate(yesterday.getDate() - 1);
     const phoneDigits = phone.replace(/\D/g, "");
-    const isOnlineSlot = fields.timeSlot === "wed-morning" || fields.timeSlot === "mon-evening";
+    const isOnlineSlot =
+      fields.timeSlot === "tue-midday" ||
+      fields.timeSlot === "wed-morning" ||
+      fields.timeSlot === "mon-evening";
     if (
       !name ||
       phoneDigits.length < 7 ||
@@ -150,6 +153,7 @@ function prepareSubmission(kind: string, fields: Record<string, unknown>): Prepa
     contact: { label: "contact inquiry", subject: "New Contact Form Submission", confirmation: "Thank You for Contacting Susi Davies", segment: "Contact Us Form" },
     home: { label: "website inquiry", subject: "New Website Inquiry", confirmation: "Thank You for Contacting Susi Davies", segment: "Homepage Contact Inquiry" },
     app: { label: "Dynamic Yoga App inquiry", subject: "New App Inquiry", confirmation: "Thank You for Contacting Susi Davies Studio", segment: "Dynamic Yoga App Inquiry" },
+    retreat: { label: "Yoga & Climbing Retreat (June 2028) inquiry", subject: "New Retreat Inquiry (June 2028)", confirmation: "Thank You for Your Retreat Interest — Susi Davies", segment: "Retreat Guests" },
     "blog-comment": { label: `comment on blog article (${cleanText(fields.slug, 160)})`, subject: "New Article Comment", confirmation: "Thank You for Your Feedback to Susi Davies", segment: "Blog Reader Feedback" },
   };
   const config = inquiryConfig[kind];

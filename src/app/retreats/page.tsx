@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { BookingDisclaimer } from "@/components/booking-disclaimer";
+import { CheckCircle2 } from "lucide-react";
 
 const galleryImages = [
   { id: 1, src: "/images/retreat/susidavies_retreat1.jpg", cat: "location" },
@@ -27,6 +29,41 @@ const galleryImages = [
 
 export default function RetreatsPage() {
   const [filter, setFilter] = useState("all");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [isHumanVerified, setIsHumanVerified] = useState(false);
+  const [subscribeNewsletter, setSubscribeNewsletter] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
+
+  const handleRetreatSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (honeypot || !isHumanVerified || !name || !email || !message || status === "sending") return;
+    setStatus("sending");
+
+    try {
+      const response = await fetch("/api/forms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "retreat",
+          website: honeypot,
+          startedAt: formStartedAt,
+          fields: { name, email, message, subscribeNewsletter },
+        }),
+      });
+      if (!response.ok) throw new Error("Retreat inquiry was not accepted");
+      setStatus("success");
+      setFormStartedAt(Date.now());
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setStatus("error");
+    }
+  };
 
   const filteredPhotos = filter === "all" 
     ? galleryImages 
@@ -286,20 +323,86 @@ export default function RetreatsPage() {
             <div className="contact-form-card">
               <span className="eyebrow">Enquire about the retreat</span>
               <h2 className="section-heading" style={{ fontSize: 36 }}>Reserve Your Spot</h2>
-              <form onSubmit={(e) => e.preventDefault()}>
-                <div className="form-group">
-                  <input type="text" className="form-input" placeholder="Your name" required />
+              {status === "success" ? (
+                <div style={{ textAlign: "center", padding: "30px 15px" }}>
+                  <div style={{ margin: "0 auto 14px", width: 56, height: 56, borderRadius: "50%", background: "rgba(38,145,186,0.12)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--blue)" }}>
+                    <CheckCircle2 size={32} />
+                  </div>
+                  <h3 style={{ fontFamily: "var(--serif)", fontSize: 26, color: "#2691BA", marginBottom: 10 }}>
+                    Retreat Interest Received!
+                  </h3>
+                  <p className="body-text" style={{ fontSize: 15, marginBottom: 20 }}>
+                    Thank you! Susi has received your retreat enquiry and will send details for June 3–10, 2028 shortly.
+                  </p>
+                  <button onClick={() => setStatus("idle")} className="btn-pill btn-pill-cyan">
+                    Send Another Enquiry
+                  </button>
                 </div>
-                <div className="form-group">
-                  <input type="email" className="form-input" placeholder="Your email" required />
-                </div>
-                <div className="form-group">
-                  <textarea className="form-textarea" rows={4} placeholder="Your message" required></textarea>
-                </div>
-                <button type="submit" className="btn-pill btn-pill-green" style={{ width: "100%", marginTop: 10 }}>
-                  SUBMIT
-                </button>
-              </form>
+              ) : (
+                <form onSubmit={handleRetreatSubmit}>
+                  <div className="form-group">
+                    <input type="text" className="form-input" placeholder="Your name" required value={name} onChange={(e) => setName(e.target.value)} />
+                  </div>
+                  <div className="form-group">
+                    <input type="email" className="form-input" placeholder="Your email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                  </div>
+                  <div className="form-group">
+                    <textarea className="form-textarea" rows={4} placeholder="Your message" required value={message} onChange={(e) => setMessage(e.target.value)}></textarea>
+                  </div>
+                  <input
+                    type="text"
+                    name="website_hp"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    style={{ display: "none" }}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+
+                  <BookingDisclaimer context="retreat" />
+
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
+                    <input
+                      type="checkbox"
+                      id="subCheckRetreat"
+                      checked={subscribeNewsletter}
+                      onChange={(e) => setSubscribeNewsletter(e.target.checked)}
+                      style={{ width: 18, height: 18, marginTop: 2, cursor: "pointer", accentColor: "#2691BA" }}
+                    />
+                    <label htmlFor="subCheckRetreat" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500, lineHeight: 1.45 }}>
+                      Subscribe to Susi Davies&apos; Newsletter &amp; Retreat Updates (optional — see{" "}
+                      <Link href="/privacy-policy" style={{ color: "var(--blue)", textDecoration: "underline" }}>
+                        Privacy Policy
+                      </Link>
+                      ).
+                    </label>
+                  </div>
+
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 15, padding: "10px 14px", backgroundColor: "#F4F7F6", borderRadius: 10, border: "1px solid #E2DDD3" }}>
+                    <input
+                      type="checkbox"
+                      id="humanCheckRetreat"
+                      required
+                      checked={isHumanVerified}
+                      onChange={(e) => setIsHumanVerified(e.target.checked)}
+                      style={{ width: 18, height: 18, cursor: "pointer", accentColor: "#2691BA" }}
+                    />
+                    <label htmlFor="humanCheckRetreat" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
+                      I am human (Not a spam robot)
+                    </label>
+                  </div>
+
+                  {status === "error" && (
+                    <p style={{ color: "#C0392B", fontSize: 14, marginBottom: 12 }}>
+                      Something went wrong. Please email hello@susidavies.com directly.
+                    </p>
+                  )}
+
+                  <button type="submit" disabled={status === "sending" || !isHumanVerified} className="btn-pill btn-pill-green" style={{ width: "100%", marginTop: 6, opacity: (status === "sending" || !isHumanVerified) ? 0.7 : 1 }}>
+                    {status === "sending" ? "SENDING..." : "SUBMIT"}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </section>
