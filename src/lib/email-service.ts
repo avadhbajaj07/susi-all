@@ -11,6 +11,7 @@ export type EmailMessage = {
   fromName?: string;
   imageUrl?: string;
   recipientName?: string;
+  isHtmlBody?: boolean;
 };
 
 function escapeHtml(value: string) {
@@ -20,6 +21,11 @@ function escapeHtml(value: string) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function formatBodyToHtml(body: string, isHtmlBody?: boolean) {
+  if (isHtmlBody) return body;
+  return `<div style="white-space: pre-line;">${escapeHtml(body)}</div>`;
 }
 
 export async function sendBrandedEmail(message: EmailMessage) {
@@ -42,15 +48,22 @@ export async function sendBrandedEmail(message: EmailMessage) {
     }
   }
 
+  const unsubscribeUrl = `https://susidavies.com/api/subscribers/unsubscribe?email=${encodeURIComponent(message.to)}`;
+
   const payload = {
     from: `${message.fromName || "Susi Davies"} <hello@susidavies.com>`,
     to: [message.to],
     subject: message.subject,
-    text: message.body,
+    text: message.isHtmlBody ? message.body.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : message.body,
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
     html: renderSusiEmailTemplate({
       title: message.subject,
-      bodyHtml: `<div style="white-space: pre-line;">${escapeHtml(message.body)}</div>`,
+      bodyHtml: formatBodyToHtml(message.body, message.isHtmlBody),
       recipientName: message.recipientName,
+      recipientEmail: message.to,
       headerImage,
     }),
     ...(attachment ? { attachments: [attachment] } : {}),

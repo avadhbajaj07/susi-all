@@ -1,4 +1,22 @@
 import { NextResponse } from "next/server";
+import { renderSusiEmailTemplate } from "@/lib/email-template";
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function formatQueuedBody(body: string) {
+  const trimmed = body.trim();
+  if (trimmed.startsWith("<div") || trimmed.startsWith("<section") || trimmed.startsWith("<table")) {
+    return trimmed;
+  }
+  return `<div style="white-space: pre-line;">${escapeHtml(body)}</div>`;
+}
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://bszyzttyashekzqmehxg.supabase.co";
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -45,7 +63,8 @@ export async function GET() {
 
     for (const item of pendingQueue) {
       try {
-        // Send email via Resend API
+        const unsubscribeUrl = `https://susidavies.com/api/subscribers/unsubscribe?email=${encodeURIComponent(item.recipient_email)}`;
+        // Send email via Resend API using the branded Susi Davies template
         const emailRes = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
@@ -53,25 +72,19 @@ export async function GET() {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: "Susi Davies <hello@susidavies.com>",
+            from: `${item.from_name || "Susi Davies"} <hello@susidavies.com>`,
             to: [item.recipient_email],
             subject: item.subject,
-            html: `
-              <div style="font-family: Georgia, serif; max-width: 600px; margin: 0 auto; padding: 30px; color: #1F2937; line-height: 1.6; background-color: #FAFAFA;">
-                <div style="text-align: center; margin-bottom: 25px;">
-                  <h1 style="color: #2691BA; font-size: 26px; margin: 0; font-weight: normal;">SUSI DAVIES</h1>
-                  <p style="color: #6B7A70; font-size: 13px; margin-top: 4px; letter-spacing: 1px;">YOGA &bull; MOVEMENT &bull; MINDFULNESS</p>
-                </div>
-                ${item.image_url ? `<img src="${item.image_url}" alt="Header Image" style="width: 100%; height: auto; border-radius: 12px; margin-bottom: 20px;" />` : ""}
-                <div style="background-color: #FFFFFF; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); white-space: pre-wrap; font-size: 16px;">
-                  ${item.body}
-                </div>
-                <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #E5E7EB; font-size: 12px; color: #9CA3AF;">
-                  <p>&copy; 2026 Susi Davies Studio. All rights reserved.</p>
-                  <p>Sent to ${item.recipient_email} | <a href="https://susidavies.com" style="color: #2691BA; text-decoration: none;">Visit Website</a></p>
-                </div>
-              </div>
-            `,
+            headers: {
+              "List-Unsubscribe": `<${unsubscribeUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
+            html: renderSusiEmailTemplate({
+              title: item.subject,
+              bodyHtml: formatQueuedBody(item.body || ""),
+              recipientEmail: item.recipient_email,
+              headerImage: item.image_url || undefined,
+            }),
           }),
         });
 

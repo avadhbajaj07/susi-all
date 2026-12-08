@@ -351,14 +351,17 @@ export async function insertSupabaseContact(data: { name?: string; email: string
 
 export async function updateSupabaseContactStatus(email: string, status: string) {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/contacts?email=eq.${encodeURIComponent(email)}`, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/contacts?email=eq.${encodeURIComponent(email.trim().toLowerCase())}`, {
       method: "PATCH",
       headers: {
         "apikey": SUPABASE_KEY,
         "Authorization": `Bearer ${SUPABASE_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ consent_marketing: status === "Subscribed" }),
+      body: JSON.stringify({
+        status,
+        consent_marketing: status === "Subscribed",
+      }),
     });
     return res.ok;
   } catch (err) {

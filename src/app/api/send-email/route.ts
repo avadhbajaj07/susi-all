@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { to, subject, body, fromName, imageUrl } = await req.json();
+    const { to, subject, body, fromName, imageUrl, isHtmlBody } = await req.json();
     if (
       typeof to !== "string" ||
       typeof subject !== "string" ||
@@ -53,6 +53,7 @@ export async function POST(req: Request) {
       body,
       fromName: typeof fromName === "string" ? fromName.slice(0, 100) : undefined,
       imageUrl: typeof imageUrl === "string" ? imageUrl : undefined,
+      isHtmlBody: isHtmlBody === true,
     });
     return NextResponse.json({ success: true, data });
   } catch (error) {

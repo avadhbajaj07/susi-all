@@ -3,11 +3,15 @@ export interface SusiEmailOptions {
   preheader?: string;
   bodyHtml: string;
   recipientName?: string;
+  recipientEmail?: string;
   headerImage?: string;
 }
 
-export function renderSusiEmailTemplate({ title, preheader, bodyHtml, recipientName, headerImage }: SusiEmailOptions): string {
+export function renderSusiEmailTemplate({ title, preheader, bodyHtml, recipientName, recipientEmail, headerImage }: SusiEmailOptions): string {
   const logoUrl = "https://susidavies.com/images/susi-davies-logo-white-official.png";
+  const unsubscribeUrl = recipientEmail
+    ? `https://susidavies.com/api/subscribers/unsubscribe?email=${encodeURIComponent(recipientEmail)}`
+    : "https://susidavies.com/unsubscribe";
 
   return `
 <!DOCTYPE html>
@@ -24,6 +28,18 @@ export function renderSusiEmailTemplate({ title, preheader, bodyHtml, recipientN
       background-color: #F4F7F9;
       font-family: 'Open Sans', Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+    @media only screen and (max-width: 620px) {
+      .email-body-pad {
+        padding: 24px 20px !important;
+      }
+      .email-contact-bar td {
+        display: block !important;
+        padding: 4px 0 !important;
+      }
+      .email-contact-sep {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -50,7 +66,7 @@ export function renderSusiEmailTemplate({ title, preheader, bodyHtml, recipientN
     ` : ""}
 
     <!-- Main Message Body -->
-    <div style="padding: 35px 40px; color: #2C3E50; font-size: 15px; line-height: 1.7; font-family: 'Open Sans', Helvetica, Arial, sans-serif;">
+    <div class="email-body-pad" style="padding: 35px 40px; color: #2C3E50; font-size: 15px; line-height: 1.7; font-family: 'Open Sans', Helvetica, Arial, sans-serif;">
       ${recipientName ? `<p style="margin-top: 0; font-size: 16px;">Dear <strong>${recipientName}</strong>,</p>` : ""}
       ${bodyHtml}
     </div>
@@ -88,21 +104,32 @@ export function renderSusiEmailTemplate({ title, preheader, bodyHtml, recipientN
       </div>
 
       <!-- Contact Info Bar with Vertical Dividers -->
-      <table role="presentation" align="center" border="0" cellspacing="0" cellpadding="0" style="margin: 0 auto; font-family: 'Open Sans', Helvetica, Arial, sans-serif; font-size: 13px; color: #1f78b4; font-weight: 600;">
+      <table role="presentation" class="email-contact-bar" align="center" border="0" cellspacing="0" cellpadding="0" style="margin: 0 auto; font-family: 'Open Sans', Helvetica, Arial, sans-serif; font-size: 13px; color: #1f78b4; font-weight: 600;">
         <tr>
           <td style="padding: 0 10px; color: #1f78b4;">
             <a href="tel:+41798549752" style="color: #1f78b4; text-decoration: none;">&#128222; +41 79 854 97 52</a>
           </td>
-          <td style="color: #AED0E4; font-weight: 300;">|</td>
+          <td class="email-contact-sep" style="color: #AED0E4; font-weight: 300;">|</td>
           <td style="padding: 0 10px; color: #1f78b4;">
             <a href="mailto:hello@susidavies.com" style="color: #1f78b4; text-decoration: none;">&#9993; hello@susidavies.com</a>
           </td>
-          <td style="color: #AED0E4; font-weight: 300;">|</td>
+          <td class="email-contact-sep" style="color: #AED0E4; font-weight: 300;">|</td>
           <td style="padding: 0 10px; color: #1f78b4;">
             <a href="https://susidavies.com" target="_blank" style="color: #1f78b4; text-decoration: none;">&#127760; susidavies.com</a>
           </td>
         </tr>
       </table>
+
+      <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #EAE4D8; font-family: 'Open Sans', Helvetica, Arial, sans-serif; font-size: 11.5px; color: #6B7A70; line-height: 1.6;">
+        <div>Susi Davies Studio · Gewerbestrasse 24, 8800 Thalwil, Switzerland</div>
+        <div style="margin-top: 4px;">
+          <a href="${unsubscribeUrl}" style="color: #1f78b4; text-decoration: underline;">Unsubscribe</a>
+          &nbsp;&middot;&nbsp;
+          <a href="https://susidavies.com/privacy-policy" style="color: #6B7A70; text-decoration: underline;">Privacy Policy</a>
+          &nbsp;&middot;&nbsp;
+          <a href="https://susidavies.com/yoga-disclaimer" style="color: #6B7A70; text-decoration: underline;">Yoga Disclaimer</a>
+        </div>
+      </div>
 
     </div>
 

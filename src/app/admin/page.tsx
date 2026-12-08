@@ -44,6 +44,13 @@ import {
 } from "lucide-react";
 
 import { SusiInvoiceTemplate, InvoiceItem } from "@/components/invoice-template";
+import {
+  DEFAULT_MONTHLY_NEWSLETTER,
+  DEFAULT_MONTHLY_NEWSLETTER_SUBJECT,
+  MonthlyNewsletterFields,
+  renderMonthlyNewsletterSectionsHtml,
+} from "@/lib/monthly-newsletter-template";
+import { renderSusiEmailTemplate } from "@/lib/email-template";
 
 // Initial Studio Services Presets
 const studioPresetServices = [
@@ -461,6 +468,9 @@ export default function AdminPage() {
   const [isUploadingEmailImage, setIsUploadingEmailImage] = useState(false);
   const [sendAdminCopy, setSendAdminCopy] = useState(true);
   const [isSendingTestEmail, setIsSendingTestEmail] = useState(false);
+  const [useMonthlyTemplate, setUseMonthlyTemplate] = useState(false);
+  const [showNewsletterPreview, setShowNewsletterPreview] = useState(false);
+  const [monthlyFields, setMonthlyFields] = useState<MonthlyNewsletterFields>(DEFAULT_MONTHLY_NEWSLETTER);
 
   // Delivery Report Modal State
   const [showDeliveryReportModal, setShowDeliveryReportModal] = useState(false);
@@ -687,6 +697,9 @@ export default function AdminPage() {
     const todayBatch = targetEmails.slice(0, DAILY_LIMIT);
     const queuedBatches = targetEmails.slice(DAILY_LIMIT);
 
+    const effectiveBody = useMonthlyTemplate ? renderMonthlyNewsletterSectionsHtml(monthlyFields) : emailBody;
+    const effectiveImage = useMonthlyTemplate ? (emailImage || monthlyFields.photoUrl) : emailImage;
+
     // Save all batches to Supabase email_campaign_queue for persistent automated daily execution
     const queueRecords: any[] = [];
     for (let i = 0; i < targetEmails.length; i++) {
@@ -699,8 +712,8 @@ export default function AdminPage() {
       queueRecords.push({
         campaign_id: campaignId,
         subject: emailSubject,
-        body: emailBody,
-        image_url: emailImage || null,
+        body: effectiveBody,
+        image_url: effectiveImage || null,
         from_name: "Susi Davies",
         recipient_email: recipient,
         batch_number: batchNum,
@@ -740,9 +753,10 @@ export default function AdminPage() {
           body: JSON.stringify({
             to: recipient,
             subject: emailSubject,
-            body: emailBody,
+            body: effectiveBody,
             fromName: "Susi Davies",
-            imageUrl: emailImage,
+            imageUrl: effectiveImage,
+            isHtmlBody: useMonthlyTemplate,
           }),
         });
 
@@ -771,6 +785,8 @@ export default function AdminPage() {
     setEmailBody("");
     setEmailImage("");
     setCustomRecipients("");
+    setUseMonthlyTemplate(false);
+    setShowNewsletterPreview(false);
     setIsSendingBroadcast(false);
     setShowEmailModal(false);
 
@@ -1133,7 +1149,9 @@ export default function AdminPage() {
 
   // Newsletter Test Email to Admin
   const handleSendTestEmail = async () => {
-    if (!emailSubject.trim() || !emailBody.trim()) {
+    const effectiveBody = useMonthlyTemplate ? renderMonthlyNewsletterSectionsHtml(monthlyFields) : emailBody;
+    const effectiveImage = useMonthlyTemplate ? (emailImage || monthlyFields.photoUrl) : emailImage;
+    if (!emailSubject.trim() || !effectiveBody.trim()) {
       alert("Please enter both a Subject line and Email message content before sending a test email.");
       return;
     }
@@ -1145,9 +1163,10 @@ export default function AdminPage() {
         body: JSON.stringify({
           to: "susidavies@gmail.com",
           subject: `[TEST PREVIEW] ${emailSubject}`,
-          body: emailBody,
+          body: effectiveBody,
           fromName: "Susi Davies (Test)",
-          imageUrl: emailImage || undefined,
+          imageUrl: effectiveImage || undefined,
+          isHtmlBody: useMonthlyTemplate,
         }),
       });
       const data = await res.json();
@@ -2585,9 +2604,56 @@ export default function AdminPage() {
 
         {/* Modal 2: Create Email Broadcast */}
         {showEmailModal && (
-          <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.5)", zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <div style={{ backgroundColor: "#ffffff", padding: "35px", borderRadius: 20, width: "100%", maxWidth: 580, boxShadow: "0 10px 40px rgba(0,0,0,0.2)" }}>
-              <h3 style={{ fontFamily: "var(--serif)", fontSize: 24, color: "#2691BA", marginBottom: 20 }}>Create Email Broadcast</h3>
+          <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.5)", zIndex: 999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+            <div style={{ backgroundColor: "#ffffff", padding: "35px", borderRadius: 20, width: "100%", maxWidth: 680, maxHeight: "92vh", overflowY: "auto", boxShadow: "0 10px 40px rgba(0,0,0,0.2)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 18 }}>
+                <h3 style={{ fontFamily: "var(--serif)", fontSize: 24, color: "#2691BA", margin: 0 }}>Create Email Broadcast</h3>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !useMonthlyTemplate;
+                      setUseMonthlyTemplate(next);
+                      if (next) {
+                        if (!emailSubject.trim()) setEmailSubject(DEFAULT_MONTHLY_NEWSLETTER_SUBJECT);
+                        if (!emailImage) setEmailImage(DEFAULT_MONTHLY_NEWSLETTER.photoUrl);
+                      } else {
+                        setShowNewsletterPreview(false);
+                      }
+                    }}
+                    style={{
+                      padding: "7px 14px",
+                      borderRadius: 100,
+                      border: "1.5px solid #2691BA",
+                      backgroundColor: useMonthlyTemplate ? "#2691BA" : "#F4F9FC",
+                      color: useMonthlyTemplate ? "#ffffff" : "#2691BA",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {useMonthlyTemplate ? "✓ Monthly Template Active" : "✨ Load Monthly Newsletter Template"}
+                  </button>
+                  {useMonthlyTemplate && (
+                    <button
+                      type="button"
+                      onClick={() => setShowNewsletterPreview((p) => !p)}
+                      style={{
+                        padding: "7px 14px",
+                        borderRadius: 100,
+                        border: "1px solid #BCD4E3",
+                        backgroundColor: "#ffffff",
+                        color: "#1F78B4",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {showNewsletterPreview ? "Edit Fields" : "👁️ Preview Email"}
+                    </button>
+                  )}
+                </div>
+              </div>
               <form onSubmit={handleCreateCampaign}>
                 <div style={{ marginBottom: 16 }}>
                   <label style={{ fontSize: 13, fontWeight: 600, display: "block", marginBottom: 6 }}>Target Audience Segment</label>
@@ -2681,8 +2747,99 @@ export default function AdminPage() {
                 </div>
 
                 <div style={{ marginBottom: 25 }}>
-                  <label style={{ fontSize: 13, fontWeight: 600, display: "block", marginBottom: 6 }}>Email Message Content</label>
-                  <textarea className="form-textarea" rows={6} required value={emailBody} onChange={(e) => setEmailBody(e.target.value)} placeholder="Dear Practice Member,\n\nHere is your upcoming session details..." />
+                  {useMonthlyTemplate && showNewsletterPreview ? (
+                    <div style={{ border: "1px solid #BCD4E3", borderRadius: 12, overflow: "hidden" }}>
+                      <div style={{ padding: "8px 14px", backgroundColor: "#F4F9FC", fontSize: 12, fontWeight: 700, color: "#1F78B4" }}>
+                        Branded Monthly Newsletter Preview (No emails sent)
+                      </div>
+                      <iframe
+                        title="Monthly Newsletter Preview"
+                        style={{ width: "100%", height: 420, border: 0, backgroundColor: "#F4F7F9" }}
+                        srcDoc={renderSusiEmailTemplate({
+                          title: emailSubject || DEFAULT_MONTHLY_NEWSLETTER_SUBJECT,
+                          bodyHtml: renderMonthlyNewsletterSectionsHtml(monthlyFields),
+                          headerImage: emailImage || monthlyFields.photoUrl,
+                          recipientName: "Practice Friend",
+                        })}
+                      />
+                    </div>
+                  ) : useMonthlyTemplate ? (
+                    <div style={{ backgroundColor: "#FBF9F4", border: "1px solid #E2DDD3", borderRadius: 14, padding: 18, display: "grid", gap: 12 }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#1F78B4", textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                        Monthly Newsletter Sections (Branded Template)
+                      </div>
+                      <div>
+                        <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 }}>Intro Heading</label>
+                        <input
+                          type="text"
+                          className="form-input"
+                          value={monthlyFields.introHeading}
+                          onChange={(e) => setMonthlyFields((p) => ({ ...p, introHeading: e.target.value }))}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 }}>Personal Introduction</label>
+                        <textarea
+                          className="form-textarea"
+                          rows={3}
+                          value={monthlyFields.introText}
+                          onChange={(e) => setMonthlyFields((p) => ({ ...p, introText: e.target.value }))}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 }}>Yoga &amp; Class Updates</label>
+                        <textarea
+                          className="form-textarea"
+                          rows={2}
+                          value={monthlyFields.yogaUpdatesText}
+                          onChange={(e) => setMonthlyFields((p) => ({ ...p, yogaUpdatesText: e.target.value }))}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 }}>Upcoming Workshop Details</label>
+                        <textarea
+                          className="form-textarea"
+                          rows={2}
+                          value={monthlyFields.workshopText}
+                          onChange={(e) => setMonthlyFields((p) => ({ ...p, workshopText: e.target.value }))}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 }}>Retreat Announcement</label>
+                        <textarea
+                          className="form-textarea"
+                          rows={2}
+                          value={monthlyFields.retreatText}
+                          onChange={(e) => setMonthlyFields((p) => ({ ...p, retreatText: e.target.value }))}
+                        />
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                        <div>
+                          <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 }}>Button Label</label>
+                          <input
+                            type="text"
+                            className="form-input"
+                            value={monthlyFields.ctaLabel}
+                            onChange={(e) => setMonthlyFields((p) => ({ ...p, ctaLabel: e.target.value }))}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 4 }}>Button Link</label>
+                          <input
+                            type="url"
+                            className="form-input"
+                            value={monthlyFields.ctaUrl}
+                            onChange={(e) => setMonthlyFields((p) => ({ ...p, ctaUrl: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <label style={{ fontSize: 13, fontWeight: 600, display: "block", marginBottom: 6 }}>Email Message Content</label>
+                      <textarea className="form-textarea" rows={6} required={!useMonthlyTemplate} value={emailBody} onChange={(e) => setEmailBody(e.target.value)} placeholder="Dear Practice Member,\n\nHere is your upcoming session details..." />
+                    </>
+                  )}
                 </div>
 
                 <div style={{ marginBottom: 20, backgroundColor: "#F4F9FC", padding: "14px 16px", borderRadius: 12, border: "1px solid #BCD4E3" }}>
