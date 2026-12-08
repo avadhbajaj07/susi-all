@@ -43,7 +43,7 @@ export default function ImpressumPage() {
             color: "#5C4711",
           }}
         >
-          <strong>Draft Notice (Client Confirmation Required):</strong> Contact details and UID Rego Nr. (CHE-445.028.008) are included below. Please confirm VAT/MWST status prior to final sign-off.
+          <strong>Draft Notice (Pending Final Client Approval):</strong> Contact details and UID Rego Nr. (CHE-445.028.008) are included below for Susi Davies&apos; review.
         </div>
 
         <article className="contact-form-card" style={{ padding: "42px 38px", gap: 22 }}>
@@ -83,28 +83,6 @@ export default function ImpressumPage() {
               </p>
               <p style={{ margin: 0 }}>
                 <strong>UID Rego Nr. (Swiss Enterprise Identification Number):</strong> CHE-445.028.008
-              </p>
-            </div>
-          </section>
-
-          <section
-            style={{
-              backgroundColor: "#F4F9FC",
-              border: "1px solid #BCD4E3",
-              borderRadius: 12,
-              padding: "18px 20px",
-            }}
-          >
-            <h3 style={{ fontSize: 22, marginBottom: 10 }}>
-              Business Registration &amp; Tax Details (Pending Client Confirmation)
-            </h3>
-            <div style={{ display: "grid", gap: 8, fontSize: 15, color: "#2B3D44" }}>
-              <p style={{ margin: 0 }}>
-                <strong>UID Rego Nr.:</strong> CHE-445.028.008 (Not registered in the Commercial Register; operating under the name Susi Davies)
-              </p>
-              <p style={{ margin: 0 }}>
-                <strong>VAT / MWST Status:</strong>{" "}
-                <em>[To be confirmed by client — confirm whether VAT-registered under CHE-445.028.008 MWST or VAT-exempt under Swiss turnover threshold]</em>
               </p>
             </div>
           </section>
