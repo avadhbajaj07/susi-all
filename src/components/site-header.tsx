@@ -26,8 +26,11 @@ export function SiteHeader() {
     <header className="site-header">
       <Link href="/" className="brand-logo-wrap" aria-label="Susi Davies home" onClick={close}>
         <img
-          src="/images/susi-davies-logo-white-official.png"
+          src="/images/susi-davies-logo-white-official.webp"
           alt="Susi Davies Logo"
+          width={74}
+          height={74}
+          loading="eager"
           className="header-logo-img"
         />
       </Link>

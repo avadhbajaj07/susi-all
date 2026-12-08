@@ -1,81 +1,96 @@
-"use client";
-
-import { useState } from "react";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { MessageCircle, CheckCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { HomeHero } from "@/components/home-hero";
+import { HomeContactForm } from "@/components/home-contact-form";
+
+export const metadata: Metadata = {
+  title: "Susi Davies | Yoga, Movement Therapy & Coaching in Thalwil",
+  description:
+    "Discover personalized yoga, movement therapy, breathwork, private 1-on-1 sessions, mentoring, and retreats with Susi Davies (30+ years experience) in Thalwil & online.",
+  alternates: {
+    canonical: "https://susidavies.com",
+  },
+  openGraph: {
+    title: "Susi Davies | A Complete Path to Transformation",
+    description:
+      "Private yoga, movement therapy, breathwork, teacher mentoring, live online classes, and Greece retreats led by Susi Davies in Thalwil, Switzerland.",
+    url: "https://susidavies.com",
+  },
+};
+
+const serviceCards = [
+  {
+    title: "Personalised 1:1 Transformation",
+    text: "Deep, tailored sessions designed specifically for your body, your goals, and your life situation.",
+    href: "/private-sessions",
+  },
+  {
+    title: "Mentoring & Coaching",
+    text: "Ready to learn directly from Susi's decades of experience?",
+    href: "/coaching-mentoring",
+  },
+  {
+    title: "Retreats",
+    text: "Reset your body. Reconnect your mind. Step away from daily life.",
+    href: "/retreats",
+  },
+  {
+    title: "Online Programs / App",
+    text: "Yoga, breathwork, meditation and guidance—anywhere, anytime.",
+    href: "/yoga-dynamics-app",
+  },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "Where is Susi Davies Studio located, and are sessions available online?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Susi Davies Studio is located at Gewerbestrasse 24, 8800 Thalwil, Zurich, Switzerland. Private 1-on-1 sessions, mentoring, and weekly Dynamic Movement classes are available both in person and live online worldwide via Teams or Zoom.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "When do Susi Davies' weekly live online yoga classes take place?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Weekly live Dynamic Movement online classes take place on Monday evenings (18:30–19:30), Tuesday midday (11:45–12:45), and Wednesday mornings (09:00–10:00) for CHF 25 per session, with TWINT accepted.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What certifications and experience does Susi Davies hold?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Susi Davies has over 30 years of teaching experience across Australia and Switzerland, is an E-RYT 500 Yoga Alliance registered master teacher, and is QualiCert certified (health insurance recognized in Switzerland).",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "When is the next Susi Davies yoga retreat?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "The upcoming Yoga & Climbing Retreat in Leonidio, Peloponnese, Greece is scheduled for June 3–10, 2028, open to all levels with 3 afternoons of outdoor rock climbing and all climbing gear provided.",
+      },
+    },
+  ],
+};
 
 export default function Home() {
-  const [formName, setFormName] = useState("");
-  const [formEmail, setFormEmail] = useState("");
-  const [formMsg, setFormMsg] = useState("");
-  const [formStatus, setFormStatus] = useState<string | null>(null);
-  const [honeypot, setHoneypot] = useState("");
-  const [isHumanVerified, setIsHumanVerified] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [subscribeNewsletter, setSubscribeNewsletter] = useState(true);
-  const [formStartedAt, setFormStartedAt] = useState(() => Date.now());
-
-  const serviceCards = [
-    {
-      title: "Personalised 1:1 Transformation",
-      text: "Deep, tailored sessions designed specifically for your body, your goals, and your life situation.",
-      href: "/private-sessions",
-    },
-    {
-      title: "Mentoring & Coaching",
-      text: "Ready to learn directly from Susi's decades of experience?",
-      href: "/coaching-mentoring",
-    },
-    {
-      title: "Retreats",
-      text: "Reset your body. Reconnect your mind. Step away from daily life.",
-      href: "/retreats",
-    },
-    {
-      title: "Online Programs / App",
-      text: "Yoga, breathwork, meditation and guidance—anywhere, anytime.",
-      href: "/yoga-dynamics-app",
-    },
-  ];
-
-  const handleContactSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (honeypot || !isHumanVerified || !formName || !formEmail || !formMsg || isSubmitting) return;
-
-    setIsSubmitting(true);
-    setFormStatus("Sending message to Susi Davies...");
-
-    try {
-      const response = await fetch("/api/forms", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: "home",
-          website: honeypot,
-          startedAt: formStartedAt,
-          fields: { name: formName, email: formEmail, message: formMsg, subscribeNewsletter },
-        }),
-      });
-      if (!response.ok) throw new Error("Website enquiry was not accepted");
-
-      setFormStatus("Thank you for your query! An automated confirmation has been sent to your email, and our team will connect with you within 24 hours.");
-      setFormStartedAt(Date.now());
-      setFormName("");
-      setFormEmail("");
-      setFormMsg("");
-    } catch (err: any) {
-      console.error("Website enquiry failed:", err);
-      setFormStatus("We could not send your message. Please wait a moment and try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <SiteHeader />
 
       {/* Floating WhatsApp Button */}
@@ -85,7 +100,7 @@ export default function Home() {
           target="_blank"
           rel="noopener noreferrer"
           className="whatsapp-btn"
-          aria-label="Contact on WhatsApp"
+          aria-label="Contact Susi Davies on WhatsApp"
         >
           <MessageCircle size={28} />
         </a>
@@ -99,9 +114,12 @@ export default function Home() {
         <section className="grid-2col">
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies1.jpg"
-                alt="Susi Davies Yoga & Movement Practice"
+                alt="Susi Davies demonstrating yoga and functional movement practice"
+                width={1370}
+                height={559}
+                sizes="(max-width: 958px) 100vw, 50vw"
                 style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
@@ -128,9 +146,12 @@ export default function Home() {
           <div className="col-media">
             <div className="badge-overlay-container">
               <div className="image-card-rounded">
-                <img
+                <Image
                   src="/images/susi-davies10.jpg"
-                  alt="Susi Davies Main Portrait"
+                  alt="Portrait of Susi Davies, yoga teacher and movement therapist"
+                  width={2048}
+                  height={838}
+                  sizes="(max-width: 958px) 100vw, 50vw"
                   style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
                 />
               </div>
@@ -148,8 +169,13 @@ export default function Home() {
             <p className="body-text">
               From owning yoga studios in Australia and Switzerland to mentoring students worldwide, her work goes far beyond traditional yoga.
             </p>
-            <Link href="/coaching-mentoring" className="btn-pill btn-pill-cyan" style={{ marginTop: 14 }}>
-              LEARN MORE
+            <Link
+              href="/coaching-mentoring"
+              className="btn-pill btn-pill-cyan"
+              style={{ marginTop: 14 }}
+              aria-label="Learn more about Susi Davies coaching and mentoring"
+            >
+              LEARN MORE<span className="sr-only"> about coaching and mentoring</span>
             </Link>
           </div>
         </section>
@@ -167,8 +193,12 @@ export default function Home() {
                   <p>{card.text}</p>
                 </div>
                 <div>
-                  <Link href={card.href} className="btn-pill btn-pill-cyan">
-                    LEARN MORE
+                  <Link
+                    href={card.href}
+                    className="btn-pill btn-pill-cyan"
+                    aria-label={`Learn more about ${card.title}`}
+                  >
+                    LEARN MORE<span className="sr-only"> about {card.title}</span>
                   </Link>
                 </div>
               </div>
@@ -182,9 +212,12 @@ export default function Home() {
         <section className="grid-2col">
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies2.jpg"
-                alt="Susi Davies Somatic Stretch & Balance"
+                alt="Susi Davies somatic stretch and balance practice"
+                width={1039}
+                height={1599}
+                sizes="(max-width: 958px) 100vw, 50vw"
                 style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
@@ -210,7 +243,9 @@ export default function Home() {
       <section className="app-banner-section">
         <div className="app-banner-inner" style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div className="app-banner-text">
-            <span className="eyebrow-light" style={{ color: "#ffffff", opacity: 0.85 }}>DYNAMIC YOGA · ONLINE APP</span>
+            <span className="eyebrow-light" style={{ color: "#ffffff", opacity: 0.85 }}>
+              DYNAMIC YOGA · ONLINE APP
+            </span>
             <h2 style={{ fontSize: 42, color: "#ffffff", margin: "16px 0 20px" }}>Susi Davies. In Your Pocket.</h2>
             <p style={{ fontSize: 18, lineHeight: 1.8, color: "rgba(255,255,255,0.9)", marginBottom: 30 }}>
               The Dynamic Yoga app brings yoga lessons, live sessions, meditation, pranayama and yoga philosophy directly to you anywhere in the world.
@@ -222,115 +257,23 @@ export default function Home() {
         </div>
       </section>
 
-
       {/* Block 4: Susi Image 3 — Image Left, Contact Form Right */}
       <div className="container-narrow">
         <section className="grid-2col">
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies3.jpg"
-                alt="Susi Davies Restorative Practice"
+                alt="Susi Davies restorative yoga and meditation posture"
+                width={1024}
+                height={644}
+                sizes="(max-width: 958px) 100vw, 50vw"
                 style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
           </div>
           <div className="col-content">
-            <div className="contact-form-card">
-              <span className="eyebrow">Get in touch</span>
-              <h2 className="section-heading" style={{ fontSize: 34, marginBottom: 12 }}>Ready to Transform Your Life?</h2>
-              <p className="body-text" style={{ fontSize: 15, marginBottom: 24, color: "#6B7A70" }}>
-                Send a message directly to Susi Davies to inquire about private sessions, mentoring, or retreat availability.
-              </p>
-              
-              {formStatus && (
-                <div style={{ padding: "12px 16px", borderRadius: 10, backgroundColor: "#54BC3318", border: "1px solid #45A027", color: "#45A027", fontSize: 14, marginBottom: 18, display: "flex", alignItems: "center", gap: 8 }}>
-                  <CheckCircle size={16} />
-                  <span>{formStatus}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleContactSubmit}>
-                <div className="form-group" style={{ marginBottom: 14 }}>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="Your full name"
-                    required
-                    value={formName}
-                    onChange={(e) => setFormName(e.target.value)}
-                  />
-                </div>
-                <div className="form-group" style={{ marginBottom: 14 }}>
-                  <input
-                    type="email"
-                    className="form-input"
-                    placeholder="Your email address"
-                    required
-                    value={formEmail}
-                    onChange={(e) => setFormEmail(e.target.value)}
-                  />
-                </div>
-                <div className="form-group" style={{ marginBottom: 20 }}>
-                  <textarea
-                    className="form-textarea"
-                    rows={4}
-                    placeholder="Your message or inquiry..."
-                    required
-                    value={formMsg}
-                    onChange={(e) => setFormMsg(e.target.value)}
-                  ></textarea>
-                </div>
-                {/* Honeypot field for bot protection */}
-                <input
-                  type="text"
-                  name="website_hp"
-                  value={honeypot}
-                  onChange={(e) => setHoneypot(e.target.value)}
-                  style={{ display: "none" }}
-                  tabIndex={-1}
-                  autoComplete="off"
-                />
-
-                {/* Newsletter Subscription Opt-in */}
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, padding: "10px 14px", backgroundColor: "#FAFBFB", borderRadius: 10, border: "1px solid #E2DDD3" }}>
-                  <input
-                    type="checkbox"
-                    id="subCheckHome"
-                    checked={subscribeNewsletter}
-                    onChange={(e) => setSubscribeNewsletter(e.target.checked)}
-                    style={{ width: 18, height: 18, cursor: "pointer", accentColor: "#2691BA" }}
-                  />
-                  <label htmlFor="subCheckHome" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
-                    📩 Subscribe to Susi Davies&apos; Newsletter &amp; Monthly Movement Insights
-                  </label>
-                </div>
-
-                {/* Anti-Spam Human Verification */}
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18, padding: "10px 14px", backgroundColor: "#F4F7F6", borderRadius: 10, border: "1px solid #E2DDD3" }}>
-                  <input
-                    type="checkbox"
-                    id="humanCheckHome"
-                    required
-                    checked={isHumanVerified}
-                    onChange={(e) => setIsHumanVerified(e.target.checked)}
-                    style={{ width: 18, height: 18, cursor: "pointer", accentColor: "#2691BA" }}
-                  />
-                  <label htmlFor="humanCheckHome" style={{ fontSize: 13, color: "#2B3D44", cursor: "pointer", userSelect: "none", fontWeight: 500 }}>
-                    🔒 I am human (Not a spam robot)
-                  </label>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !isHumanVerified}
-                  className="btn-pill btn-pill-cyan"
-                  style={{ width: "100%", padding: "16px", fontSize: 15, opacity: (isSubmitting || !isHumanVerified) ? 0.7 : 1 }}
-                >
-                  {isSubmitting ? "SENDING MESSAGE..." : "SEND MESSAGE TO SUSI"}
-                </button>
-              </form>
-            </div>
+            <HomeContactForm />
           </div>
         </section>
       </div>

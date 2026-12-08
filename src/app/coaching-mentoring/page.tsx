@@ -1,8 +1,25 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ImageSlider } from "@/components/image-slider";
 import { Check } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Yoga Teacher Coaching & 1-on-1 Mentoring in Switzerland & Online",
+  description:
+    "Refine your yoga teaching, sequencing logic, cueing, and hands-on adjustments through personal 1-on-1 mentoring with Susi Davies (30+ years experience).",
+  alternates: {
+    canonical: "https://susidavies.com/coaching-mentoring",
+  },
+  openGraph: {
+    title: "Coaching & Mentoring with Susi Davies",
+    description:
+      "Personal 1-on-1 mentoring for yoga teachers and dedicated practitioners looking for clarity, voice, and depth.",
+    url: "https://susidavies.com/coaching-mentoring",
+    images: [{ url: "/images/susi-davies6.jpg", alt: "Susi Davies coaching and mentoring" }],
+  },
+};
 
 const coachingImages = [
   { src: "/images/susi-davies11.jpg", alt: "Susi Davies stretching posture", caption: "Movement Articulation & Flexibility" },
@@ -30,9 +47,12 @@ export default function CoachingMentoringPage() {
         <section className="grid-2col-alt">
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies6.jpg"
-                alt="Susi Davies Coaching & Mentoring"
+                alt="Susi Davies coaching and mentoring yoga teachers in Thalwil, Switzerland"
+                width={1906}
+                height={2048}
+                sizes="(max-width: 958px) 100vw, 50vw"
                 style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
@@ -57,9 +77,12 @@ export default function CoachingMentoringPage() {
         <section className="grid-2col">
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies8.jpg"
-                alt="Susi Davies Personal Evolution Guidance"
+                alt="Susi Davies personal mentoring and movement guidance"
+                width={1684}
+                height={2048}
+                sizes="(max-width: 958px) 100vw, 50vw"
                 style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>
@@ -80,9 +103,12 @@ export default function CoachingMentoringPage() {
         <section className="grid-2col-alt">
           <div className="col-media">
             <div className="image-card-rounded">
-              <img
+              <Image
                 src="/images/susi-davies9.jpg"
-                alt="Susi Davies Deep Dive Learning"
+                alt="Susi Davies exploring sequencing logic and posture refinement"
+                width={1788}
+                height={2048}
+                sizes="(max-width: 958px) 100vw, 50vw"
                 style={{ width: "100%", height: "auto", display: "block", borderRadius: "20px" }}
               />
             </div>

@@ -36,7 +36,6 @@ export function ImageSlider({ images }: ImageSliderProps) {
           width={900}
           height={550}
           className="slider-image"
-          priority
         />
         
         <button className="slider-arrow arrow-left" onClick={prevSlide} aria-label="Previous Image">

@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 
@@ -10,10 +8,16 @@ export function HomeHero() {
       <div className="susi-hero-stage">
         {/* Responsive Background Image (Desktop & Mobile) */}
         <picture className="susi-hero-bg-container">
-          <source media="(max-width: 768px)" srcSet="/images/hero-mobile.jpg" />
+          <source media="(max-width: 768px)" srcSet="/images/hero-mobile.webp" type="image/webp" />
+          <source srcSet="/images/hero-bg.webp" type="image/webp" />
           <img
-            src="/images/hero-bg.png"
-            alt="Susi Davies yoga posture & movement therapy"
+            src="/images/hero-bg.webp"
+            alt="Susi Davies practising yoga and movement therapy"
+            width={1717}
+            height={916}
+            fetchPriority="high"
+            loading="eager"
+            decoding="sync"
             className="susi-hero-bg-img"
           />
         </picture>
