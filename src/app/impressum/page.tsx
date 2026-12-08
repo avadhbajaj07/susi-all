@@ -32,20 +32,6 @@ export default function ImpressumPage() {
       </section>
 
       <div className="container-narrow" style={{ paddingTop: 60, paddingBottom: 80 }}>
-        <div
-          style={{
-            backgroundColor: "#FFF8E7",
-            border: "1px solid #E6C677",
-            borderRadius: 12,
-            padding: "14px 18px",
-            marginBottom: 32,
-            fontSize: 13.5,
-            color: "#5C4711",
-          }}
-        >
-          <strong>Draft Notice (Pending Final Client Approval):</strong> Contact details and UID Rego Nr. (CHE-445.028.008) are included below for Susi Davies&apos; review.
-        </div>
-
         <article className="contact-form-card" style={{ padding: "42px 38px", gap: 22 }}>
           <section>
             <span className="eyebrow" style={{ color: "var(--blue)" }}>Swiss Legal Disclosure</span>
