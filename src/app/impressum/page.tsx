@@ -43,7 +43,7 @@ export default function ImpressumPage() {
             color: "#5C4711",
           }}
         >
-          <strong>Draft Notice (Client Confirmation Required):</strong> Verified website contact details are pre-filled below. Missing statutory registration items (legal form, UID / commercial register number if applicable, and VAT/MWST status) are marked for confirmation by Susi Davies prior to final sign-off.
+          <strong>Draft Notice (Client Confirmation Required):</strong> Contact details and UID Rego Nr. (CHE-445.028.008) are included below. Please confirm VAT/MWST status prior to final sign-off.
         </div>
 
         <article className="contact-form-card" style={{ padding: "42px 38px", gap: 22 }}>
@@ -55,10 +55,10 @@ export default function ImpressumPage() {
 
             <div style={{ display: "grid", gap: 12, fontSize: 16, lineHeight: 1.7, color: "var(--ink-body)" }}>
               <p style={{ margin: 0 }}>
-                <strong>Business / Owner Name:</strong> {site.name} (Susi Davies Studio)
+                <strong>Owner / Name:</strong> {site.name}
               </p>
               <p style={{ margin: 0 }}>
-                <strong>Registered Business Address:</strong> {site.address}, Switzerland
+                <strong>Address:</strong> {site.address}, Switzerland
               </p>
               <p style={{ margin: 0 }}>
                 <strong>Email Address:</strong>{" "}
@@ -100,10 +100,7 @@ export default function ImpressumPage() {
             </h3>
             <div style={{ display: "grid", gap: 8, fontSize: 15, color: "#2B3D44" }}>
               <p style={{ margin: 0 }}>
-                <strong>Legal Form:</strong> <em>[To be confirmed by client — e.g. Sole Proprietorship / Einzelfirma]</em>
-              </p>
-              <p style={{ margin: 0 }}>
-                <strong>UID Number:</strong> CHE-445.028.008 (Confirmed)
+                <strong>UID Rego Nr.:</strong> CHE-445.028.008 (Not registered in the Commercial Register; operating under the name Susi Davies)
               </p>
               <p style={{ margin: 0 }}>
                 <strong>VAT / MWST Status:</strong>{" "}
